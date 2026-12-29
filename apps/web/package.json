@@ -3,6 +3,7 @@
   "type": "module",
   "version": "1.10.1",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "vite build"
