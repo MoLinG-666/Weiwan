@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.weiwan.reader"
-    android:versionCode="10901" android:versionName="1.9.1">
+    android:versionCode="11000" android:versionName="1.10.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:name=".BookApplication" android:label="未完书局" android:icon="@mipmap/ic_launcher"
