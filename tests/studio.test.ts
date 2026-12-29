@@ -13,6 +13,7 @@ import {
   Speakers,
   Painters,
   studioHosts,
+  imageEndpoint,
   type StudioStatus,
   type Snapshot,
 } from '@weiwan/shared'
@@ -182,6 +183,22 @@ test('Realtime sends one request to the selected voice and joins PCM into a WAV'
     server.close()
   }
 })
+test('normalize compatible image base and reject ambiguous URLs', () => {
+  for (const suffix of ['', '/', '/v1/', '/v1/images/generations/'])
+    assert.equal(imageEndpoint('https://example.com' + suffix), 'https://example.com/v1/images/generations')
+  for (const url of [
+    'file:///a',
+    'http://example.com',
+    'https://user@example.com',
+    'https://example.com?key=x',
+    'https://example.com/v1/chat/completions',
+  ])
+    assert.equal(imageEndpoint(url), undefined)
+  assert.equal(
+    imageEndpoint('http://127.0.0.1:3000/proxy/v2/'),
+    'http://127.0.0.1:3000/proxy/v2/images/generations',
+  )
+})
 test('migrate MiniMax, isolate credentials, reject stale settings, verify all REST formats and redact errors', async () => {
   const app = createApp(dir).listen(0, '127.0.0.1')
   await once(app, 'listening')
@@ -211,7 +228,13 @@ test('migrate MiniMax, isolate credentials, reject stale settings, verify all RE
     assert.equal(setting('studio.secret'), '')
     const prior = s.revision
     const { international, ...others } = keys
-    s = await call('', { ...s, keys: others })
+    assert.equal(s.imageBase, '')
+    s = await call('', {
+      ...s,
+      imageBase: 'https://example.com/gateway/v1/',
+      images: { ...s.images, compatible: 'a/model' },
+      keys: others,
+    })
     assert.deepEqual(s.ready, Studios.options)
     for (const p of Studios.options)
       assert(
@@ -232,7 +255,10 @@ test('migrate MiniMax, isolate credentials, reject stale settings, verify all RE
         globalThis.fetch = async (url, init) => {
           calls++
           const u = new URL(String(url))
-          assert.equal(u.origin, 'https://' + studioHosts[provider])
+          assert.equal(
+            u.origin,
+            provider === 'compatible' ? 'https://example.com' : 'https://' + studioHosts[provider],
+          )
           assert.equal(init?.redirect, 'error')
           const headers = new Headers(init?.headers)
           const body = JSON.parse(String(init?.body))
@@ -271,6 +297,10 @@ test('migrate MiniMax, isolate credentials, reject stale settings, verify all RE
             })
           }
           assert.equal(body.prompt, '云')
+          if (provider === 'compatible') {
+            assert.equal(u.pathname, '/gateway/v1/images/generations')
+            assert.deepEqual(body, { model: 'a/model', prompt: '云', n: 1 })
+          }
           if (provider === 'ark') assert.equal(body.response_format, 'b64_json')
           if (provider === 'openai') assert.equal(body.output_format, 'jpeg')
           return Response.json({ data: [{ b64_json: art }] })
@@ -283,7 +313,40 @@ test('migrate MiniMax, isolate credentials, reject stale settings, verify all RE
           )
       }
     }
-    assert.equal(calls, 10)
+    assert.equal(calls, 11)
+    s = await call('', {
+      ...s,
+      imageBase: 'https://example.com/gateway/v1/images/generations',
+      imageSize: '1024x1536',
+    })
+    assert(s.ready.includes('compatible'))
+    globalThis.fetch = async (url, init) => {
+      calls++
+      if (init?.method === 'POST') {
+        assert.equal(JSON.parse(String(init.body)).size, '1024x1536')
+        return Response.json({ data: [{ url: '/a.png' }] })
+      }
+      assert.equal(init?.method, 'GET')
+      assert.equal(String(url), 'https://example.com/a.png')
+      assert(!new Headers(init.headers).has('authorization'))
+      return new Response(Buffer.from(art, 'base64'))
+    }
+    assert.equal(
+      (await call('/illustrate', { revision: s.revision, prompt: '云' })).src,
+      'data:image/png;base64,' + art,
+    )
+    assert.equal(calls, 13)
+    globalThis.fetch = async () => {
+      calls++
+      return Response.json({ data: [{ url: 'https://127.0.0.1/private' }] })
+    }
+    assert.match((await call('/illustrate', { revision: s.revision, prompt: '云' }, 502)).error, /公网/)
+    assert.equal(calls, 14)
+    s = await call('', { ...s, imageBase: 'https://another.example.org' })
+    assert(!s.ready.includes('compatible') && s.ready.includes('openai'))
+    await call('/illustrate', { revision: s.revision, prompt: '云' }, 400)
+    assert.equal(calls, 14)
+    s = await call('', { ...s, painter: 'openai' })
     s = await call('', { ...s, speaker: 'international', keys: { minimax: '' } })
     assert(!s.ready.includes('minimax') && s.ready.includes('international'))
     globalThis.fetch = async () =>
