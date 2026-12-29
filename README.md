@@ -1,10 +1,12 @@
-> **[下载未完书局 v1.9.1](https://github.com/MoLinG-666/Weiwan/releases/tag/v1.9.1)** · Android、Windows 和完整源码均在 Release 附件中。开发请下载 `Weiwan-Source.zip`，文中的项目路径均相对于解压后的 `ai-novel-reader` 目录。
-
 # 未完书局
 
 给一部小说写下第一句灵感，然后坐下来看它连载。读到一半想换个结局，可以从一句话旁边分出另一条时间线，原来的故事还在。
 
-**中文互动阅读器 · Android / Windows / 本机浏览器 · 1.9.1**
+**中文互动阅读器 · Android / Windows / Linux / macOS / iOS / iPadOS / 本机浏览器 · 1.10.0**
+
+[下载未完书局 v1.10.0](https://github.com/MoLinG-666/Weiwan/releases/tag/v1.10.0) · [查看所有版本](https://github.com/MoLinG-666/Weiwan/releases)
+
+[Linux、Mac 和 iPhone / iPad 试用版说明](docs/platforms.md)包含安装方法、签名限制与构建步骤。
 
 [安装和迁移](docs/devices.md) · [更新记录](CHANGELOG.md) · [开发与验收](#源码开发与验收) · [安全说明](SECURITY.md)
 
@@ -40,7 +42,9 @@
 | 用途 | 可选方式 |
 | --- | --- |
 | 朗读章节 | 系统朗读、MiniMax、硅基流动、OpenAI Realtime、ElevenLabs、Fish Audio |
-| 绘制封面 | MiniMax、火山方舟 Seedream、OpenAI GPT Image、Google Gemini |
+| 绘制封面 | MiniMax、火山方舟 Seedream、OpenAI GPT Image、Google Gemini、OpenAI 兼容 |
+
+自定义绘图可在「听书与封面 → 画封面 → 绘图厂商」选「OpenAI 兼容」，填写 Base URL、该服务的 API Key 和模型 ID。保存前可核对完整请求地址。详情见[安装与迁移](docs/devices.md)。
 | 本地封面 | 五款内置插画，或从相册选择 JPG、PNG、WebP，可裁切及叠印书名 |
 
 <p>
