@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=未完书局
+Comment=阅读、创作与收藏
+Exec=/opt/weiwan/weiwan
+Icon=weiwan
+Terminal=false
+Categories=Office;Literature;
+StartupNotify=false
