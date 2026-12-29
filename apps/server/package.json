@@ -1,0 +1,23 @@
+{
+  "name": "@weiwan/server",
+  "type": "module",
+  "version": "1.9.1",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch --conditions=development src/index.ts"
+  },
+  "dependencies": {
+    "@weiwan/shared": "*",
+    "better-sqlite3": "^12.4.1",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "jsonrepair": "^3.12.0",
+    "ws": "^8.23.4",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/express": "^5.0.1",
+    "@types/ws": "^8.18.2"
+  }
+}

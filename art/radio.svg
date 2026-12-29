@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 226" fill="none" stroke="#292329" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Listening to the serial on a tabletop radio -->
+  <circle fill="#f4c480" opacity=".46" stroke="none" cx="170" cy="119" r="101"/>
+  <path stroke="none" fill="#ac8758" opacity=".27" d="M8 191Q58 172 185 181L342 190Q337 207 181 206Q39 211 8 191Z"/>
+  <path d="M13 196L63 199M30 203L106 206M155 211L226 210M310 201L347 197M258 206L318 205" stroke-width="1.7"/>
+  <path d="M304 121L336 27" stroke-width="5"/><circle cx="336" cy="25" r="5" fill="#cb4827"/>
+  <path stroke-width="27" d="M102 177C-7 225 -9 112 43 140C64 154 8 165 80 154"/>
+  <path stroke="#f9dfb5" stroke-width="2" d="M25 168Q30 181 42 182M39 156L35 160M63 170L66 175M70 168L74 177"/>
+  <path fill="#242127" d="M65 167Q58 123 95 98Q136 70 175 128L189 186Q80 208 65 167Z"/>
+  <path fill="#cc4325" d="M83 110C82 135 176 148 190 104L183 89L89 90Z"/>
+  <path fill="#d94c2a" d="M94 119Q65 130 49 112L55 127L40 128Q63 153 98 126Z"/>
+  <path stroke="#ffe2a3" stroke-width="2" d="M57 125L70 132M95 117Q109 127 130 126"/>
+  <path fill="#252228" d="M82 65L87 7L123 35Q138 30 161 36L196 11L193 68Q208 113 153 119C98 123 66 101 82 65Z"/>
+  <path fill="#e59875" d="M92 24L109 40L91 53ZM183 28L168 42L184 55Z"/>
+  <g stroke="#f5d6a0" stroke-width="2.2">
+    <path d="M129 44L135 55M137 43L141 53M147 46L149 50M96 70L88 73M97 76L90 80M179 70L185 73M180 76L188 80"/>
+  </g>
+  <path fill="#fff2cb" d="M111 99Q108 86 123 86Q138 70 153 87Q173 89 164 102Q140 126 111 99Z"/>
+  <ellipse cx="114" cy="74" rx="13" ry="15.5" fill="#ffe4a1"/><ellipse cx="162" cy="73" rx="13" ry="15.5" fill="#ffe4a1"/>
+  <ellipse cx="119" cy="74" rx="6.5" ry="10" fill="#241f24"/><ellipse cx="167" cy="73" rx="6.5" ry="10" fill="#241f24"/>
+  <path d="M117 70L116 72M165 69L164 71" stroke="#fff5dd" stroke-width="4"/>
+  <path fill="#292329" d="M132 89Q138 86 144 89L138 94Z"/>
+  <path stroke-width="2.3" d="M138 94Q133 102 126 98M138 94Q141 102 149 98M103 84L63 77M103 90L61 94M174 87L212 80M174 93L214 99"/>
+  <!-- Headphones -->
+  <path d="M73 69C82 -15 199 -8 204 75" stroke-width="11"/>
+  <path stroke="#f2d7b3" d="M77 53C88 3 168 -15 196 46" stroke-width="2.8"/>
+  <rect x="64" y="57" width="23" height="44" rx="10" fill="#cb4724" transform="rotate(-9 75 80)"/>
+  <path fill="#292329" d="M65 65Q48 65 56 93L68 96Z"/>
+  <rect x="191" y="57" width="23" height="43" rx="10" fill="#cb4724" transform="rotate(10 201 80)"/>
+  <path d="M211 65Q229 77 210 93L200 99Q219 116 239 117" fill="#242127"/>
+  <path d="M72 65L74 83M200 65L198 80" stroke="#ffe2a5" stroke-width="2"/>
+  <!-- Receiver -->
+  <rect x="183" y="103" width="133" height="93" rx="11" fill="#a63725"/>
+  <rect x="198" y="103" width="130" height="91" rx="11" fill="#d84e27"/>
+  <path d="M212 116H316V140H212Z" fill="#ffdf8b"/>
+  <path d="M212 122H316M220 122V129M228 122V132M236 122V127M244 122V129M252 122V132M260 122V127M268 122V132M276 122V128M284 122V131M292 122V126M300 122V130M308 122V132" stroke-width="2.2"/>
+  <path d="M266 116V138" stroke="#bf3520" stroke-width="4"/>
+  <circle cx="296" cy="165" r="17" fill="#272429"/><circle cx="298" cy="164" r="13" fill="#ffeac1"/>
+  <path d="M298 163L303 157" stroke-width="5"/>
+  <path d="M215 153H264M215 162H264M215 171H264M215 180H264" stroke-width="5"/>
+  <path d="M207 114L209 111H260M306 187L317 186L321 180" stroke="#ffeece" stroke-width="2.1"/>
+  <!-- Paws and program guide -->
+  <path d="M51 181L133 162L232 188L154 209Z" fill="#e1bb87"/>
+  <path d="M51 173L132 151L231 177L228 188L154 201L53 183Z" fill="#fff2cb"/>
+  <path d="M53 173L151 193L229 177M152 194L154 201M165 184L199 177M182 176L202 172" stroke-width="2.1"/>
+  <path fill="#fff3d6" d="M96 167Q99 145 127 148Q149 155 139 174Q111 186 96 167ZM149 151Q158 136 180 141Q202 148 191 163Q150 181 149 151Z"/>
+  <path d="M110 175Q107 164 114 162M126 176Q123 167 128 164M164 166Q160 159 165 154M178 166Q175 157 181 154" stroke-width="2.5"/>
+  <path d="M20 72Q21 90 35 93Q23 96 20 113Q17 96 5 93Q19 88 20 72M256 12Q258 29 271 33Q259 37 256 54Q252 36 240 33Q254 29 256 12" fill="#c04122" stroke="none"/>
+  <path d="M271 76V56L298 48V70M271 61L297 54" stroke-width="4"/>
+  <ellipse cx="263" cy="77" rx="8" ry="5" fill="#242127" transform="rotate(-20 263 77)"/>
+  <ellipse cx="290" cy="71" rx="8" ry="5" fill="#242127" transform="rotate(-20 290 71)"/>
+  <path stroke="#c2502e" stroke-width="4" d="M34 56L21 45M43 44L37 28M312 30L306 19M308 39L297 34"/>
+</svg>

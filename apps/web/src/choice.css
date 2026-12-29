@@ -1,0 +1,390 @@
+button.choiceTrigger {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 14px;
+  text-align: left;
+  background: var(--card);
+  font: 500 17px/1.55 var(--sans);
+}
+.choiceTrigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.choiceTrigger em,
+.choiceList em {
+  font: 400 14px/1.55 var(--sans);
+  color: var(--accent);
+}
+.choiceTrigger .choiceArrow {
+  margin-left: auto;
+  color: var(--accent);
+  stroke-width: 2;
+}
+button.choiceTrigger:hover,
+button.choiceTrigger[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+button.choiceTrigger.fit {
+  width: auto;
+  max-width: 58%;
+  font-size: 16px;
+  gap: 7px;
+  padding: 7px 10px;
+  min-height: 44px;
+}
+button.choiceTrigger.sortBooks {
+  width: auto;
+  border: 0;
+  padding: 0 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+}
+button.sortBooks .choiceArrow {
+  display: none;
+}
+button.sortBooks:hover {
+  color: var(--accent);
+}
+dialog.choiceSheet {
+  width: 520px;
+  max-width: calc(100% - 36px);
+  margin: auto;
+  text-align: left;
+}
+dialog.choiceSheet::backdrop {
+  background: rgba(35, 26, 21, 0.44);
+}
+.choicePage {
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  max-height: min(85vh, 860px);
+  max-height: min(85dvh, 860px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: 0 16px 80px #24161245;
+  animation: openChoices 0.19s cubic-bezier(0.22, 0.85, 0.25, 1) both;
+}
+.choiceHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  padding: 11px 21px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  flex: none;
+}
+.choiceHead .ribbon {
+  font-size: 23px;
+  letter-spacing: 0.04em;
+}
+.choiceHead .woodcut {
+  width: 88px;
+  margin: -6px 1px -6px auto;
+}
+.choiceHead .icon {
+  margin-right: -7px;
+  color: var(--ink);
+}
+.choiceList {
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: 5px 0 max(8px, env(safe-area-inset-bottom));
+  scroll-padding: 6px;
+}
+.choiceList button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  text-align: left;
+  padding: 14px 24px;
+  width: 100%;
+  min-height: 60px;
+  line-height: 1.45;
+  outline-offset: -4px;
+}
+.choiceList button + button:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  background: var(--line);
+  opacity: 0.6;
+}
+.choiceList button svg {
+  color: var(--accent);
+  stroke-width: 1.9;
+}
+.choiceList button[aria-selected='true'] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.choiceList button[aria-selected='true']:before,
+.choiceList button[aria-selected='true'] + button:before {
+  display: none;
+}
+.choiceList button[aria-selected='true']:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 55%;
+  width: 4px;
+  background: var(--accent);
+  border-radius: 0 3px 3px 0;
+}
+.choiceList button:focus-visible {
+  background: var(--tint);
+}
+@media (hover: hover) {
+  .choiceList button:hover {
+    background: var(--tint);
+  }
+}
+.choiceList b {
+  display: block;
+  font: 700 18px/1.45 var(--serif);
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+.choiceList em {
+  margin-left: 9px;
+  letter-spacing: 0;
+  display: inline-block;
+}
+.choiceList small {
+  display: block;
+  margin-top: 3px;
+  line-height: 1.5;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.choiceSign {
+  display: flex;
+  color: var(--accent);
+  flex: none;
+}
+.choiceSign svg {
+  width: 23px;
+  height: 23px;
+}
+.choiceList button .choiceCheck {
+  margin-left: auto;
+  stroke-width: 2.6;
+}
+.choicePage input.filterChoices[type='search'] {
+  width: calc(100% - 40px);
+  margin: 12px 20px 4px;
+  flex: none;
+}
+.choicePage > p {
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+@keyframes openChoices {
+  from {
+    transform: translateY(24px);
+    opacity: 0.1;
+  }
+}
+@media (max-width: 680px) {
+  button.choiceTrigger.sortBooks {
+    width: 38px;
+    padding: 0;
+    min-height: 42px;
+  }
+  .sortBooks > svg {
+    width: 21px;
+    height: 21px;
+  }
+  dialog.choiceSheet {
+    width: 100%;
+    max-width: 100%;
+    margin: auto auto 0;
+  }
+  .choicePage {
+    border-radius: 22px 22px 0 0;
+    max-height: 89vh;
+    max-height: 89dvh;
+  }
+  .choiceHead {
+    padding: 17px 18px 9px;
+  }
+  .choiceHead:before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--line);
+  }
+  .choiceHead .woodcut {
+    width: 78px;
+  }
+  .choiceHead .ribbon {
+    font-size: 22px;
+  }
+  .choiceList button {
+    padding: 11px 20px;
+    gap: 14px;
+    min-height: 58px;
+  }
+}
+@media (max-width: 360px) {
+  .choiceList button {
+    padding-inline: 15px;
+    gap: 11px;
+  }
+  .choiceHead .ribbon {
+    font-size: 20px;
+  }
+  .choiceHead .woodcut {
+    width: 65px;
+  }
+  button.choiceTrigger.fit {
+    padding-inline: 8px;
+    gap: 4px;
+    font-size: 15px;
+  }
+}
+@media (max-height: 430px) {
+  .choiceHead .woodcut {
+    display: none;
+  }
+  .choiceHead {
+    padding-block: 7px;
+    justify-content: space-between;
+  }
+  .choiceHead:before {
+    display: none;
+  }
+  .choicePage {
+    max-height: 96vh;
+    max-height: 96dvh;
+  }
+}
+.choiceHead {
+  touch-action: none;
+}
+.choiceIndex .choicePage {
+  max-height: 95vh;
+  max-height: 95dvh;
+}
+.choiceIndex .choiceList button {
+  padding-block: clamp(4px, 5vh - 30px, 13px);
+  padding-block: clamp(4px, 5dvh - 30px, 13px);
+}
+@media (max-height: 699px) {
+  .choiceIndex .choiceList button {
+    min-height: 55px;
+    padding-block: 4px;
+  }
+  .choiceIndex .choiceList small {
+    margin-top: 1px;
+    line-height: 1.4;
+  }
+  .choiceIndex .choiceHead {
+    padding-bottom: 6px;
+  }
+}
+.choiceFilters {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.choiceFilters button {
+  padding: 6px 9px;
+  min-height: 40px;
+  color: var(--muted);
+  font: 500 16px/1.45 var(--sans);
+  white-space: nowrap;
+  border-radius: 7px;
+}
+.choiceFilters button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 700;
+}
+.choiceFiltered .choiceList button {
+  padding-block: 11px;
+  min-width: 0;
+}
+.choiceFiltered .choiceList button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.choiceFiltered .choiceList b {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.choiceFiltered .choiceList em {
+  font-size: 14px;
+}
+.choiceFiltered .choiceList small {
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (min-width: 820px) {
+  dialog.choiceFiltered {
+    width: 800px;
+  }
+  .choiceFiltered .choiceFilters {
+    gap: 20px;
+    padding-inline: 23px;
+    justify-content: flex-start;
+  }
+  .choiceFiltered .choiceList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: 0;
+  }
+  .choiceFiltered .choiceList button:nth-child(even) {
+    border-left: 1px solid var(--line);
+  }
+  .choiceFiltered .choiceList button:nth-child(2):before {
+    display: none;
+  }
+  .choiceFiltered .choiceList button:first-child:nth-last-child(odd) {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 360px) {
+  .choiceFilters {
+    padding: 5px 8px;
+    gap: 2px;
+  }
+  .choiceFilters button {
+    font-size: 15px;
+    padding-inline: 6px;
+  }
+  .choiceFiltered .choiceList button {
+    gap: 9px;
+    padding-inline: 13px;
+  }
+}
+@media (max-height: 430px) {
+  .choiceFilters {
+    padding-block: 2px;
+  }
+}

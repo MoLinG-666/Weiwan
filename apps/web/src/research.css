@@ -1,0 +1,74 @@
+.sourceList {
+  min-width: 0;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  font: 400 16px/1.7 var(--sans);
+  color: var(--ink);
+}
+.sourceList summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 54px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--accent);
+}
+.sourceList summary::-webkit-details-marker {
+  display: none;
+}
+.sourceList summary b {
+  font: 700 18px/1.5 var(--serif);
+}
+.sourceList summary span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 15px;
+}
+.sourceList[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.researchSources {
+  padding: 2px 1px 16px;
+}
+.researchSources > p:first-child {
+  font-weight: 600;
+}
+.researchSources article {
+  padding: 15px 0 0;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.researchSources article h4 {
+  font: 700 18px/1.55 var(--serif);
+  margin-bottom: 5px;
+}
+.researchSources article h4 span {
+  color: var(--accent);
+  margin-right: 9px;
+}
+.sourceAddress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.sourceAddress code {
+  flex: 1;
+  color: var(--muted);
+  user-select: text;
+  min-width: 0;
+  font: 400 14px/1.55 var(--sans);
+  overflow-wrap: anywhere;
+  max-height: 68px;
+  overflow: auto;
+}
+.sourceAddress button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 15px;
+  color: var(--accent);
+  min-height: 44px;
+  flex: none;
+}

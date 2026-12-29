@@ -1,0 +1,16 @@
+{
+  "name": "@weiwan/shared",
+  "version": "1.9.1",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "zod": "^3.25.0"
+  }
+}

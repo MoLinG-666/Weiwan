@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f4ed" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <title>未完书局 · 我的书架</title>
+    <link rel="preload" as="font" type="font/woff2" href="/hei-regular.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/song-bold.woff2" crossorigin />
+    <style>
+      body {
+        margin: 0;
+        background: #f8f4ed;
+      }
+      #arrival {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        background: #f8f4ed;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 16px;
+        transition: opacity 0.28s ease;
+      }
+      #arrival[hidden] {
+        display: none;
+      }
+      #arrival img {
+        width: min(91vw, 72vh, 380px);
+        height: auto;
+        aspect-ratio: 360/328;
+        background: url('/still.webp') center/contain no-repeat;
+        animation: settle 0.5s cubic-bezier(0.16, 0.6, 0.32, 1) both;
+      }
+      #arrival span {
+        color: #6f5140;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        letter-spacing: 0.13em;
+      }
+      #arrival.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      @keyframes settle {
+        from {
+          transform: translateY(6px) scale(0.978);
+        }
+        to {
+          transform: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #arrival,
+        #arrival img {
+          transition: none;
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="arrival" hidden aria-hidden="true">
+      <img width="720" height="656" alt="" />
+      <span>正在打开书架</span>
+    </div>
+    <script src="/arrival.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

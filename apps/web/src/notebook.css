@@ -1,0 +1,455 @@
+.tabs {
+  position: sticky;
+  z-index: 2;
+  top: -24px;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  margin: -24px -24px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs button {
+  font-size: var(--text-size);
+  color: var(--muted);
+  padding: 17px 5px 14px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.tabs svg {
+  width: 16px;
+  height: 16px;
+}
+.tabs button[aria-selected='true'] {
+  border-color: var(--accent);
+  font-weight: 600;
+  color: var(--accent);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filters button {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--note-size);
+  border: 0;
+  border-radius: 3px;
+}
+.filters button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: transparent;
+  color: var(--accent);
+  font-weight: 500;
+}
+.filters small {
+  font-size: var(--caption-size);
+  color: inherit;
+}
+.tabBody {
+  font-size: var(--text-size);
+}
+.tabBody .stack {
+  gap: 16px;
+}
+.tabBody .smallGap {
+  gap: 10px;
+}
+.tabBody .center {
+  text-align: center;
+  padding-top: 25px;
+}
+.cardPanel {
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.cardPanel > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  font-weight: 500;
+  cursor: pointer;
+  gap: 9px;
+}
+.cardPanel > summary::-webkit-details-marker {
+  display: none;
+}
+.cardPanel > summary > span:first-child {
+  font-size: var(--action-size);
+  overflow-wrap: anywhere;
+}
+.cardPanel > summary .row {
+  color: var(--muted);
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cardPanel[open] > summary .row > svg:last-child {
+  transform: rotate(180deg);
+}
+.cardPanel > div {
+  margin: 0 0 16px;
+}
+.cardPanel p {
+  line-height: 1.85;
+  white-space: pre-wrap;
+}
+.cardPanel .quote {
+  padding: 12px 15px;
+  font-size: var(--text-size);
+}
+.cardPanel .quote b {
+  font-size: var(--caption-size);
+  color: var(--muted);
+}
+.facts {
+  list-style: decimal;
+  padding: 10px 0 0 25px;
+  max-height: 300px;
+  overflow: auto;
+}
+.facts li {
+  margin-bottom: 10px;
+}
+.cardPanel .btn,
+.audit .btn {
+  padding: 6px;
+  font-size: var(--note-size);
+  min-height: 33px;
+}
+.cardPanel .btn svg,
+.audit .btn svg {
+  width: 15px;
+  height: 15px;
+}
+.shield {
+  position: relative;
+  min-height: 410px;
+  display: grid;
+  place-items: center;
+}
+.shield .paper {
+  position: relative;
+  align-items: center;
+  text-align: center;
+  padding: 26px;
+  background: var(--card);
+  box-shadow: 0 12px 45px #14203f09;
+}
+.shield .paper > svg {
+  color: var(--accent);
+  width: 32px;
+  height: 32px;
+}
+.shield h2 {
+  font-size: 22px;
+}
+.blurText {
+  position: absolute;
+  inset: 18px 8px;
+  display: grid;
+  filter: blur(5px);
+}
+.blurText i {
+  background: var(--muted);
+  opacity: 0.2;
+  height: 10px;
+  border-radius: 6px;
+}
+.tabBody .choiceTrigger.fit {
+  width: auto;
+  font-size: var(--note-size);
+  padding: 6px 13px;
+}
+.fact {
+  border-left: 2px solid var(--line);
+  padding-left: 14px;
+}
+.fact p {
+  margin: 4px 0;
+  color: var(--muted);
+}
+.audit > .titleRow {
+  margin: 0 0 8px;
+}
+.audit > .titleRow .btn {
+  padding: 3px 8px;
+}
+@media (max-width: 680px) {
+  .tabs {
+    margin: -18px -16px 18px;
+    top: -18px;
+    padding-inline: 13px;
+  }
+  .tabs button {
+    font-size: var(--note-size);
+    gap: 4px;
+  }
+  .tabs svg {
+    width: 14px;
+    height: 14px;
+  }
+  .filters {
+    gap: 6px;
+  }
+  .filters button {
+    padding: 5px 9px;
+  }
+  .cardPanel > summary {
+    padding: 13px;
+  }
+}
+@media (max-width: 420px) {
+  .tabs svg {
+    display: none;
+  }
+}
+
+.tabBody .cardPanel + .cardPanel {
+  margin-top: -16px;
+}
+.tabBody .filters {
+  row-gap: 6px;
+}
+.tabBody .filters button {
+  min-height: 36px;
+}
+@media (max-width: 680px) {
+  .tabs {
+    margin-inline: -12px;
+    padding-inline: 11px;
+  }
+  .cardPanel > summary {
+    padding-inline: 0;
+  }
+  .tabs button {
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 430px) {
+  .tabBody .filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.45fr;
+    gap: 6px 4px;
+  }
+  .tabBody .filters button {
+    justify-content: center;
+    padding-inline: 0;
+    gap: 4px;
+  }
+}
+.cardPanel > summary > span:first-child {
+  font: 700 18px/1.6 var(--serif);
+}
+
+/* Index leaves, handwritten name seals, and dated changes. */
+.tabs button {
+  font: 700 var(--action-size)/1.6 var(--serif);
+  padding-block: 14px 12px;
+}
+.tabs {
+  margin-bottom: 18px;
+}
+.tabBody .filters {
+  display: grid;
+  grid-template-columns: 1.35fr 1.2fr 1fr;
+  gap: 7px;
+}
+.tabBody .filters button {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  min-height: 39px;
+  justify-content: center;
+  font-size: var(--text-size);
+  gap: 9px;
+}
+.tabBody .filters button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.tabBody .filters small {
+  font: 700 var(--action-size)/1.4 var(--serif);
+}
+.tabBody .loreWarning {
+  font-size: var(--note-size);
+  line-height: 1.65;
+}
+.loreCard .loreName {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+.loreName > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.loreName small {
+  font: 400 var(--caption-size)/1.6 var(--sans);
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.loreName i {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid var(--chapter);
+  box-shadow:
+    inset 0 0 0 2px var(--card),
+    inset 0 0 0 3px var(--chapter);
+  color: var(--chapter);
+  border-radius: 6px 4px 7px 4px;
+  font: 700 21px/1 var(--serif);
+}
+.loreCard:nth-child(even) .loreName i {
+  transform: rotate(-3deg);
+}
+.loreCard[open] .loreName i {
+  background: var(--chapter);
+  color: var(--card);
+}
+.loreCard .badge {
+  padding: 3px 7px;
+  border-radius: 3px;
+}
+.loreCard .stack p:not(.note),
+.audit .quote {
+  font: 400 var(--action-size)/1.9 var(--serif);
+}
+.tabBody .quote {
+  background: var(--paper);
+  border-left: 2px solid var(--chapter);
+  border-radius: 0 4px 4px 0;
+}
+.tabBody .cardPanel > summary {
+  padding-block: 12px;
+}
+.tabBody .shield {
+  min-height: min(435px, 62vh);
+  padding: 20px 0;
+}
+.shield .paper {
+  border-radius: 5px;
+  padding: 22px 27px;
+  gap: 13px;
+  box-shadow:
+    0 2px var(--card),
+    0 3px var(--line),
+    0 12px 26px #3c23131c;
+}
+.shield .woodcut {
+  width: min(150px, 80%);
+}
+.shield .paper h2 {
+  font-size: 24px;
+}
+.shield .paper p {
+  color: var(--muted);
+}
+.tabBody .audit {
+  padding-left: 20px;
+  position: relative;
+}
+.tabBody .audit:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 5px;
+  bottom: -16px;
+  background: var(--line);
+  width: 1px;
+}
+.tabBody .audit:after {
+  content: '';
+  position: absolute;
+  top: 19px;
+  left: 1px;
+  width: 9px;
+  height: 9px;
+  background: var(--chapter);
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 1px var(--chapter);
+  border-radius: 50%;
+}
+.tabBody .audit .titleRow {
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+  gap: 5px;
+}
+.tabBody .audit .titleRow small {
+  color: var(--chapter);
+}
+.tabBody .audit .btn {
+  color: var(--accent);
+}
+.tabBody .audit .cardPanel summary {
+  padding-top: 9px;
+}
+.tabBody .lens > div:first-child {
+  padding: 15px 17px;
+  background: var(--paper);
+  border-left: 3px solid var(--chapter);
+}
+.lens h3 {
+  font: 700 18px/1.6 var(--serif);
+  margin-bottom: 6px;
+}
+.lens .layers summary {
+  font-size: var(--text-size);
+  gap: 5px 8px;
+  flex-wrap: wrap;
+}
+.lens .layers summary b {
+  font-size: var(--note-size);
+  color: var(--chapter);
+}
+.lens .layers i {
+  height: 5px;
+}
+.lens .layers u {
+  background: var(--chapter);
+}
+@media (max-width: 430px) {
+  .tabs button {
+    font-size: clamp(var(--note-size), 3.7vw, var(--action-size));
+  }
+  .tabBody .filters button {
+    font-size: var(--note-size);
+    gap: 5px;
+    padding-inline: 2px;
+  }
+  .tabBody .filters small {
+    font-size: var(--note-size);
+  }
+  .tabBody .filters {
+    gap: 6px 5px;
+  }
+  .tabBody .titleRow .ribbon {
+    font-size: 18px;
+  }
+  .loreCard .loreName {
+    gap: 9px;
+  }
+  .tabBody .titleRow .btn {
+    padding-inline: 8px;
+  }
+  .loreCard > summary .row {
+    gap: 4px;
+  }
+}

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 64" fill="none" stroke="#2c2628" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Open book -->
+  <g>
+    <path fill="#322b2c" d="M7 24Q29 24 40 34Q51 25 73 24V51Q55 50 43 57H37Q22 51 7 51Z"/>
+    <path fill="#ffebc5" d="M11 22Q26 22 40 32Q54 22 69 22V46Q56 46 40 55Q29 46 11 46Z"/>
+    <path fill="#fffaed" d="M16 16Q29 17 40 30Q50 18 64 16V41Q49 42 40 53Q31 42 16 41Z"/>
+    <path d="M40 30V53M22 25L32 31M22 32L27 35M49 30L57 25M50 36L57 32" stroke-width="1.65"/>
+    <path fill="#c64829" stroke="none" d="M40 1Q42 11 50 13Q41 16 40 24Q38 14 30 13Q39 11 40 1M56 2Q57 7 62 8Q57 9 56 15Q55 9 51 8Q55 7 56 2M27 11Q28 15 32 16Q27 17 27 21Q26 17 22 16Q26 15 27 11"/>
+  </g>
+  <!-- Magnifier -->
+  <g transform="translate(80)">
+    <path d="M55 38L67 51L62 56L49 43Z" fill="#cd4928"/>
+    <path fill="#2c2528" d="M58 41L72 53Q75 57 68 61Q66 62 64 60L51 47Z"/>
+    <circle cx="36" cy="27" r="21" fill="#f2cb88"/>
+    <circle cx="36" cy="27" r="17" fill="#fff7e4"/>
+    <path fill="#fff" d="M23 28Q36 13 49 28Q36 40 23 28Z"/>
+    <circle cx="36" cy="27" r="5.8" fill="#c74627" stroke="none"/>
+    <circle cx="36" cy="27" r="2.4" fill="#2c2628" stroke="none"/>
+    <path stroke="#c74627" d="M8 20L2 19M13 12L8 8M20 6L18 2"/>
+    <path d="M10 52L38 52M24 57H52" stroke-width="1.55"/>
+  </g>
+  <!-- A cliff temple in clouds -->
+  <g transform="translate(160)">
+    <circle cx="26" cy="20" r="15" fill="#c64929" stroke="none"/>
+    <path fill="#e6c094" d="M3 47L22 21L27 30L35 23L55 49Z"/>
+    <path fill="#302a29" d="M13 53L32 32L35 38L45 27L50 30L56 24L69 49L76 55Z"/>
+    <path fill="#fff5dc" d="M39 30L40 17H56L58 29Z"/>
+    <path fill="#282326" d="M35 19Q44 16 48 10Q53 16 62 19Q49 22 35 19M40 11Q46 8 48 4Q51 9 57 11Z"/>
+    <path d="M48 6V2M48 25V28M36 29L59 27"/>
+    <path d="M20 51L32 36M45 34L38 45M53 33L58 43" stroke="#fff9e7" stroke-width="1.8"/>
+    <path d="M6 44H26M1 49H15M54 48H77M64 43H73" stroke="#fff5e1" stroke-width="4"/>
+    <path d="M9 59H38M43 59H58M2 46H24M55 49H78" stroke-width="1.6"/>
+  </g>
+  <!-- Saturn -->
+  <g transform="translate(240)">
+    <circle cx="41" cy="32" r="21" fill="#e7653f"/>
+    <path d="M23 23Q43 23 53 16M35 51Q54 44 61 31" stroke="#ffdf9b" stroke-width="4"/>
+    <path fill="#fff3d4" d="M60 20C88 14 78 26 52 39C19 55 -11 58 19 36L20 40C3 54 64 29 68 23L61 24Z"/>
+    <path d="M33 28L41 26M50 22L53 21M41 46L48 43" stroke-width="1.5"/>
+    <path d="M12 7Q13 14 20 15Q13 16 12 24Q11 16 4 15Q11 14 12 7M68 40Q70 47 76 48Q69 49 68 56Q67 49 61 48Q67 47 68 40" fill="#2c2628" stroke="none"/>
+    <circle fill="#c64929" cx="62" cy="6" r="2.25" stroke="none"/>
+  </g>
+  <!-- Sword with a silk tassel -->
+  <g transform="translate(320)">
+    <circle cx="38" cy="30" r="21" fill="#f5dbb2" stroke="none"/>
+    <path fill="#fffdf4" d="M9 55L16 44L48 14L55 21L22 51Z"/>
+    <path fill="#322b2c" stroke-width="1.4" d="M9 55L54 17L55 21L22 51Z"/>
+    <path d="M48 15L61 3L67 9L54 21Z" fill="#33282a"/>
+    <path d="M42 9L60 27L56 30L39 13Z" fill="#e9ad69"/>
+    <path d="M61 9L58 6M57 13L54 10" stroke="#fff0ce" stroke-width="1.65"/>
+    <path stroke="#c74125" d="M67 6Q74 9 65 25L62 34"/>
+    <path stroke="none" fill="#c74125" d="M62 29Q62 45 39 49Q53 51 59 47Q54 54 40 55Q61 62 67 37L66 29Z"/>
+    <path d="M9 29L19 20M3 41L20 26M27 11L31 7M60 57L73 43" stroke-width="1.6"/>
+  </g>
+  <!-- Rooftops at sunset -->
+  <g transform="translate(400)">
+    <circle cx="53" cy="25" r="17" fill="#d85432" stroke="none"/>
+    <path d="M9 54V33H21V54M55 54V36H69V54" fill="#d4ad7d"/>
+    <path d="M19 54V23H34V54M40 54V29H54V54" fill="#fff3d8"/>
+    <path d="M29 54V15L40 10V54ZM48 54V38H59V54Z" fill="#342e30"/>
+    <path d="M6 55H74M35 12V3M26 22V17M14 40V41M14 46V47M24 29V33M24 38V41M45 35V49M64 41V44M64 48V50M10 59H29M39 59H64" stroke-width="1.9"/>
+    <path d="M35 22V27M35 32V37M35 42V46M53 43V48" stroke="#ffe8b3" stroke-width="2.4"/>
+    <path d="M5 13L11 15L16 10M7 23L11 24L14 21" stroke-width="1.7"/>
+  </g>
+  <!-- Scroll -->
+  <g transform="translate(480) rotate(-12 40 32)">
+    <path d="M21 9H61Q51 32 63 53H21Q10 36 21 9Z" fill="#ffe8b5"/>
+    <path d="M16 12H65Q71 4 64 4H18Q12 6 16 12Z" fill="#f8c878"/>
+    <path d="M24 53Q20 49 24 46H60Q58 48 65 50Q71 52 67 58H23Z" fill="#e6b16a"/>
+    <path fill="#323037" d="M13 6H7V11H13ZM15 50H21V55H15ZM65 6H70V10H65ZM69 52H74V56H69Z"/>
+    <path d="M48 18V38M42 18V27M42 32V36M36 18V32M30 18V23M24 18V30" stroke-width="2"/>
+    <path d="M22 34H30V41H22Z" fill="#c44526" stroke="none"/>
+    <path d="M59 6Q55 10 62 12M59 46Q64 49 59 58" stroke-width="1.6"/>
+  </g>
+  <!-- Love letter -->
+  <g transform="translate(560)">
+    <g transform="rotate(-9 40 34)">
+      <path fill="#edc38f" d="M10 23L38 6Q40 4 43 7L70 23V54H10Z"/>
+      <path fill="#fff6dc" d="M19 42V14H61V42Z"/>
+      <path fill="#ce4626" stroke="none" d="M40 39C17 26 33 14 40 23C46 14 64 25 40 39Z"/>
+      <path fill="#ffe8bd" d="M10 23L40 43L70 23V54H10Z"/>
+      <path fill="#fff6dc" d="M10 54L40 36L70 54Z"/>
+    </g>
+    <path stroke="#c64a27" d="M64 9L68 4M68 13L76 11M60 6L59 2M5 17L2 15M9 12L7 8"/>
+  </g>
+</svg>

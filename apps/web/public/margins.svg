@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 92" fill="none" stroke="#30272a" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="light">
+      <ellipse cx="79" cy="79" rx="69" ry="4.5" fill="#b4804e" opacity=".32" stroke="none"/>
+      <circle cx="77" cy="45" r="37" fill="#f7cf8d" opacity=".5" stroke="none"/>
+      <path stroke-width="1" d="M31 76L6 77M20 82L51 83M65 86L108 85M114 75L151 76M119 80L137 81"/>
+      <path fill="#c34124" stroke="none" d="M26 15Q27 24 34 25Q27 26 26 36Q24 26 17 25Q24 24 26 15M40 6Q41 11 45 12Q41 13 40 19Q39 13 35 12Q39 11 40 6M142 37Q143 44 149 45Q143 46 142 53Q140 46 135 45Q141 44 142 37"/>
+    </g>
+  </defs>
+  <!-- Post, two loose letters and a wax seal -->
+  <g>
+    <use xlink:href="#light"/>
+    <path fill="#d79458" d="M37 41L51 11L112 18L116 69L58 75Z"/>
+    <path fill="#fff5da" d="M45 54L59 4L120 20L107 66Z"/>
+    <path d="M65 14L88 20M64 20L82 25M93 23L110 28M64 26L78 30M126 25L131 19M131 30L138 28" stroke-width="1.6"/>
+    <path fill="#f5c174" d="M27 45L121 24L129 70L34 83Z"/>
+    <path fill="#ffebbe" d="M27 39L120 23L126 69L34 79Z"/>
+    <path d="M34 79L71 46L126 69" fill="#ffe7ad"/>
+    <path fill="#fff9e4" d="M27 39L79 58L120 23Z"/>
+    <path fill="#c74524" d="M71 51Q70 45 78 46Q84 43 87 50Q93 55 87 60Q85 66 76 63Q67 62 71 51Z"/>
+    <path d="M75 57Q75 49 83 51Q87 54 83 58Q79 60 78 55" stroke="#ffbc73" stroke-width="1.5"/>
+    <path d="M12 48L24 46M9 53L20 51M17 57L26 56" stroke-width="1.5"/>
+  </g>
+  <!-- A fork on a mountain road -->
+  <g transform="translate(160)">
+    <use xlink:href="#light"/>
+    <circle cx="113" cy="34" r="16" stroke="none" fill="#d9522c"/>
+    <path d="M10 68L44 36L64 56L79 48L112 70L129 56L151 73L16 74Z" fill="#332b2b"/>
+    <path d="M29 53L44 37L57 51L48 47L44 50L41 46ZM99 66L115 47L137 68L122 62L116 59L112 65Z" fill="#fff6de" stroke="none"/>
+    <path d="M10 74Q89 57 146 74L98 79H39Z" fill="#f5cc83" stroke="none"/>
+    <path d="M42 66Q69 67 78 71Q98 63 124 65C90 70 84 71 94 82H55Q77 71 42 66Z" fill="#fff8e5" stroke-width="1.8"/>
+    <path d="M75 64L69 10L75 7L81 64Z" fill="#31292b"/>
+    <path fill="#d8552a" d="M56 17L99 12L109 19L101 27L57 32Z"/>
+    <path fill="#ffe5af" d="M82 33L50 30L38 37L49 45L81 47Z"/>
+    <path stroke="#fff0c4" d="M72 22L99 19M95 17L99 19L96 22" stroke-width="1.8"/>
+    <path d="M64 39L48 37M51 35L48 37L51 40M15 64L11 58M18 63L18 56M131 17Q136 18 137 21Q138 16 144 16" stroke-width="1.7"/>
+  </g>
+  <!-- Catalogue drawer -->
+  <g transform="translate(320)">
+    <use xlink:href="#light"/>
+    <path d="M30 37L63 24L128 34L134 67L101 79L30 71Z" fill="#362a27"/>
+    <path d="M60 56L56 18L86 14L89 20L120 17L124 54Z" fill="#d24924"/>
+    <path d="M52 47L50 9L85 6L88 12L113 10L117 56Z" fill="#fff3cb"/>
+    <path d="M60 17L82 16M60 23L102 20M60 29L90 27" stroke-width="1.7"/>
+    <path d="M38 52L39 20L59 22L61 28L102 31L99 56Z" fill="#f3bc68"/>
+    <path d="M31 37L101 44L101 79L31 72Z" fill="#d95b32"/>
+    <path d="M101 44L127 33L130 66L101 79Z" fill="#994029"/>
+    <path d="M48 46L84 50L84 61L48 58Z" fill="#fff1d4"/>
+    <path d="M57 66L73 68" stroke-width="5"/>
+    <path d="M110 51L122 46M110 56L122 51M110 61L122 56M38 41L56 43" stroke-width="1.4" stroke="#ffe0aa"/>
+    <path d="M118 12L126 6M123 18L134 15M17 61L9 55M20 54L16 48"/>
+  </g>
+  <!-- Pens and a notebook -->
+  <g transform="translate(480)">
+    <use xlink:href="#light"/>
+    <path d="M18 60L76 43L125 64L73 83L18 70Z" fill="#c84a25"/>
+    <path d="M21 57L71 44L127 61L126 66L72 79L21 67Z" fill="#ffdb96"/>
+    <path d="M22 51Q42 48 75 58Q91 44 121 45L134 62Q95 63 73 75Q46 64 14 63Z" fill="#fff9e4"/>
+    <path d="M73 75L75 58M24 56Q53 58 63 63M47 64L60 67M89 61L111 55" stroke-width="1.45"/>
+    <path fill="#382e30" d="M65 58Q78 48 75 39Q74 18 124 5Q124 17 114 29L108 29L111 32Q104 46 88 47Q74 49 65 58Z"/>
+    <path d="M78 46Q103 26 116 12M100 28L101 20M91 36L92 27M84 42L96 40M101 27L113 23" stroke="#ffd894" stroke-width="1.7"/>
+    <path d="M49 45L54 29H68L73 43L69 56H52Z" fill="#c04422"/>
+    <path d="M51 27H71V34H51Z" fill="#2a2625"/>
+    <path d="M57 42L56 49H66V42Z" fill="#fff1c8" stroke-width="1.3"/>
+    <path d="M40 37L32 32M44 30L41 23M130 9L138 5"/>
+  </g>
+  <!-- Books with a ribbon -->
+  <g transform="translate(640)">
+    <use xlink:href="#light"/>
+    <path fill="#292327" d="M25 57L117 50L124 69L28 80Q14 78 25 57Z"/>
+    <path fill="#ffe3aa" d="M33 60L120 52L122 66L33 76Q27 70 33 60Z"/>
+    <path d="M40 65L77 61M73 69L115 63M88 61L109 59" stroke-width="1.3"/>
+    <path fill="#d4502b" d="M40 30L132 41Q139 52 130 61L36 51Z"/>
+    <path fill="#fff4cc" d="M38 34L120 43L119 57L36 48Z"/>
+    <path d="M46 40L88 45M62 45L83 47M106 48L114 49" stroke-width="1.2"/>
+    <path fill="#2d2929" d="M34 19L110 4L118 20L37 36Q26 30 34 19Z"/>
+    <path fill="#fff1c9" d="M43 20L111 7L114 18L44 31Z"/>
+    <path fill="#d85229" d="M78 17L89 15L95 39L87 33L82 42Z"/>
+    <path d="M126 14L133 9M129 22L139 18M19 47L12 42"/>
+  </g>
+  <!-- The reading lamp -->
+  <g transform="translate(800)">
+    <use xlink:href="#light"/>
+    <path d="M74 35L109 8L118 14L87 48Z" stroke-width="4" fill="#efd8aa"/>
+    <path d="M113 14L126 72L119 74L106 16Z" fill="#312727"/>
+    <circle cx="110" cy="12" r="6" fill="#ffdc87"/>
+    <path d="M98 75Q117 62 139 72V79H98Z" fill="#b73c25"/>
+    <path d="M54 23L27 68L97 71L83 42Z" fill="#f6c867" opacity=".6" stroke="none"/>
+    <circle cx="66" cy="35" r="12" fill="#ffe19a"/>
+    <path d="M40 16Q84 1 86 47Z" fill="#d14925"/>
+    <path d="M53 19Q65 16 72 23" stroke="#ffdf9f"/>
+    <path fill="#2d2828" d="M25 63Q45 57 64 69Q86 54 102 62L106 77L62 81L22 77Z"/>
+    <path d="M25 56Q44 52 64 66Q87 47 101 55L102 71Q79 68 64 79Q47 69 24 71Z" fill="#fff6dc"/>
+    <path d="M64 66V78M33 61L50 65M81 63L95 60M38 41L34 50M46 45L44 49" stroke-width="1.6"/>
+  </g>
+</svg>

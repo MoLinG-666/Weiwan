@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" fill="none" stroke="#242128" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#ffdc91"/><stop offset="1" stop-color="#ffe9c6"/></linearGradient>
+    <clipPath id="sky"><circle cx="238" cy="117" r="113"/></clipPath>
+  </defs>
+  <!-- A young typesetter, on the late shift. -->
+  <g stroke="none">
+    <path fill="#dcb486" opacity=".35" d="M5 203Q53 185 175 190L278 183Q378 181 388 196L368 200L390 204L242 216L170 223L21 210Z"/>
+    <circle cx="238" cy="117" r="113" fill="url(#sunset)"/>
+    <g clip-path="url(#sky)">
+      <path fill="#fffaea" d="M120 66H173Q182 56 188 61Q195 47 206 59Q214 56 218 63L245 65L164 68ZM272 54H303Q312 43 324 52L343 54L300 57Z"/>
+      <path fill="#eca55b" d="M264 109L310 76L358 116L321 143Z"/>
+      <path fill="#70627a" d="M281 116L344 79L370 113L327 132Z"/>
+      <path fill="#3e3a50" d="M297 90Q315 89 321 79Q334 90 346 89L337 96V111L303 108V95Z"/>
+      <path fill="#ffdf9e" d="M312 97H317V103H312ZM319 97H324V103H319ZM326 97H331V103H326Z"/>
+    </g>
+    <path fill="#c54127" d="M63 44Q66 59 79 61Q65 64 63 79Q60 64 48 61Q60 58 63 44M357 32Q361 49 372 50Q360 53 358 67Q355 53 343 50Q356 47 357 32M331 10Q333 19 341 20Q332 22 331 31Q329 22 322 20Q330 18 331 10"/>
+    <path fill="#242128" d="M35 80Q36 90 46 91Q36 93 35 104Q33 94 25 92Q33 90 35 80"/>
+    <circle cx="91" cy="38" r="3.4" fill="#252329"/><circle cx="18" cy="122" r="3.5" fill="#c54127"/>
+  </g>
+  <path stroke-width="1.5" d="M12 210L54 211M38 215L82 216M8 204L28 204M354 203L390 203M330 209L369 207M316 214L343 212M194 231L246 225M142 231L164 233"/>
+  <!-- Tail and shoulders -->
+  <g id="tail"><path stroke-width="32" d="M284 177C376 208 392 86 355 104C336 116 382 160 310 155"/>
+  <path stroke="#f7e4bf" stroke-width="2" d="M351 131L358 133M353 139L363 141M380 128L379 136M326 162Q354 161 361 149M371 166L367 171"/></g>
+  <path fill="#232126" d="M138 183C125 155 144 130 178 124L241 99Q308 78 341 146Q350 164 348 182Q333 207 222 196Z"/>
+  <path fill="#d94b29" d="M237 126Q278 127 307 128Q322 128 333 111L332 126L352 129Q338 154 283 144L261 150Z"/>
+  <path fill="#b63321" d="M262 130Q307 130 332 146L315 150L319 162Q291 160 263 143Z"/>
+  <path fill="#cf4325" d="M170 126C181 156 238 176 286 128L276 108Z"/>
+  <path stroke="#ffda91" stroke-width="2" d="M287 133Q314 141 329 132M292 147L309 156M203 144Q229 151 250 141"/>
+  <!-- Paper, fold and pencil marks -->
+  <path fill="#e1bb8b" d="M58 170L218 150L319 195L167 235L51 208Z"/>
+  <path fill="#f8e4bc" d="M31 189L197 155L317 196L170 226Z"/>
+  <path fill="#fff9e9" d="M45 180L190 153Q230 162 323 183Q244 201 200 219Q113 193 45 196Q50 190 45 180Z"/>
+  <g stroke-width="1.65">
+    <path d="M65 201L148 218M63 208L87 213M216 219L300 198M175 228L196 224M142 194L177 201M177 195L203 199M193 192L217 196"/>
+    <path stroke="#bb3f23" stroke-width="2.8" d="M154 190Q177 195 188 194"/>
+  </g>
+  <g id="trail"></g>
+  <!-- A single continuous sleeve silhouette connects the moving wrist to the shoulder. -->
+  <g id="wrist"></g>
+  <path fill="#242128" d="M242 157Q262 137 289 142Q316 150 310 174L287 185L254 166Z"/>
+  <path fill="#fff0d6" d="M296 173C291 151 247 149 231 170Q216 194 244 193Q256 197 267 194Q302 196 296 173Z"/>
+  <path stroke-width="2.3" d="M244 192Q238 185 245 176M259 194Q252 184 260 176"/>
+  <path stroke="#eeb977" stroke-width="2" d="M311 168L306 158M320 167L317 161"/>
+  <!-- Face -->
+  <g id="face"><g transform="translate(3 -1) rotate(-6 226 86)">
+    <path fill="#232126" d="M154 92L156 74L162 20Q163 14 169 19L195 43Q213 34 247 41L280 16Q286 10 287 19L295 73Q304 89 300 107L307 105L302 113L307 113Q297 132 261 141L259 145L254 143Q197 156 166 127L162 128L162 123L152 117L156 115L149 108L154 109Z"/>
+    <path fill="#e88565" stroke="none" d="M167 62L168 29L188 47Q175 52 167 62M255 45L279 26L284 59Q267 45 255 45"/>
+    <path stroke="#f9dca2" stroke-width="1.9" d="M201 53L207 62M212 50L216 59M222 49L224 56M275 77L283 73M277 83L286 81M163 66L168 68M164 72L168 74"/>
+    <path fill="#fff0ce" stroke="none" d="M211 98C204 111 180 104 182 122C186 148 241 148 243 121C245 106 220 111 211 98Z"/>
+    <g id="eyes"></g>
+    <path fill="#242128" d="M205 111Q211 108 217 111L211 116Z"/>
+    <path stroke-width="2.3" d="M211 116Q209 126 201 121M211 116Q215 126 222 120"/>
+    <path stroke="#fff4df" stroke-width="2" d="M186 114L155 105M188 119L159 121M247 116Q264 111 306 108M246 122L299 129"/>
+    <path stroke-width="2" d="M155 105L141 101M161 121L140 123M304 108L319 107M293 128L314 133"/>
+    <path stroke="#e17e61" stroke-width="3" d="M168 110L175 112M251 111L259 109"/>
+  </g>
+  </g>
+  <!-- Nib of a vermilion fountain pen -->
+  <g id="grip"><g id="pen">
+    <path fill="#f9cf7a" d="M0 0L-11 -22L-8 -35L8 -35L11 -22Z"/>
+    <path stroke-width="2" d="M0 0V-17"/><circle cy="-18" r="2.2" fill="#28262a"/>
+    <path fill="#28262a" d="M-10 -31L-13 -58L13 -58L10 -31Z"/>
+    <path fill="#cf4226" d="M-13 -55V-154Q0 -161 13 -154V-55Z"/>
+    <path fill="#232126" d="M-14 -148V-178Q-14 -192 0 -192Q14 -192 14 -178V-148Z"/>
+    <path fill="#ffcc77" d="M-14 -150V-140H14V-150ZM-14 -63V-54H14V-63Z"/>
+    <path stroke="#ffcc77" stroke-width="4.6" d="M-7 -176L-7 -154"/>
+    <path stroke="#ffcec0" stroke-width="2" d="M-6 -134L-6 -111M-6 -80L-6 -70"/>
+  </g>
+  <!-- Thumb behind the barrel, three cream toes curled over the front. -->
+  <g id="fingers"><path fill="#fff0d6" d="M29 -53C24 -68 1 -74 -7 -65Q-17 -63 -15 -53Q-20 -46 -14 -39Q-13 -30 -1 -28Q12 -25 22 -35Q24 -47 29 -53Z"/>
+  <path stroke-width="2.5" d="M-15 -53Q-5 -56 2 -50M-14 -39Q-6 -43 1 -38"/></g>
+  </g>
+  <!-- Uncorked bottle and splashes -->
+  <path fill="#29262b" d="M22 171L30 166V156L27 154V146Q41 140 58 145V153L55 155V165L65 170Q70 174 69 199Q40 207 18 199Q16 175 22 171Z"/>
+  <path fill="#f2ce91" d="M25 175Q44 179 61 174V195Q46 199 25 196Z"/>
+  <path stroke="#fff6dc" stroke-width="2" d="M35 156L48 156M22 173V182M36 149L46 149"/>
+  <path fill="#bb4029" stroke="none" d="M44 178Q46 185 52 185Q44 189 44 195Q42 186 34 186Q42 185 44 178"/>
+  <g id="drops"><path fill="#26242a" stroke="none" d="M39 135Q18 112 37 116Q46 118 39 135M52 133Q56 112 67 118Q76 129 52 133"/>
+  <circle cx="53" cy="104" r="3" fill="#26242a"/></g>
+</svg>
