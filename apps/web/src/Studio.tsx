@@ -5,6 +5,8 @@ import {
   studioHosts,
   speechModels,
   imageModels,
+  imageSizes,
+  imageEndpoint,
   Speakers,
   Painters,
   Studios,
@@ -40,10 +42,20 @@ export function StudioSetup({
     [error, warn] = useState(''),
     [busy, wait] = useState(false),
     [tab, select] = useState<Tab>(initial)
+  const original = useRef<StudioStatus>()
   useEffect(() => {
-    void request<StudioStatus>('/studio')
-      .then(set)
-      .catch((e) => warn(msg(e)))
+    const controller = new AbortController()
+    void request<StudioStatus>('/studio', 'GET', undefined, controller.signal)
+      .then((s) => {
+        if (!controller.signal.aborted) {
+          original.current = s
+          set(s)
+        }
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) warn(msg(e))
+      })
+    return () => controller.abort()
   }, [])
   const speak = tab === 'speaker'
   const provider = data?.[tab]
@@ -52,15 +64,29 @@ export function StudioSetup({
   const [manual, customize] = useState(false)
   const custom = manual || !voices.some(([id]) => id === current?.voice)
   const invalid = !!current && !current.voice.trim()
+  const target = imageEndpoint(data?.imageBase || '')
+  const changed = target !== imageEndpoint(original.current?.imageBase || '')
+  const incomplete = data?.painter === 'compatible' && (!target || !data.images.compatible.trim())
   function updateVoice(changes: { voice?: string; model?: string }) {
     if (data) set({ ...data, speech: { ...data.speech, [data.speaker]: { ...current, ...changes } } })
   }
   async function save() {
-    if (!data || busy) return
+    if (!data || busy || incomplete || !original.current) return
     wait(true)
     warn('')
     try {
-      const value = await put<StudioStatus>('/studio', { ...data, keys })
+      const prior = original.current
+      const input =
+        data.painter !== 'compatible' && (!target || !data.images.compatible.trim())
+          ? {
+              ...data,
+              imageBase: prior.imageBase,
+              imageSize: prior.imageSize,
+              images: { ...data.images, compatible: prior.images.compatible },
+              keys: { ...keys, compatible: keys.compatible === '' ? '' : undefined },
+            }
+          : { ...data, keys }
+      const value = await put<StudioStatus>('/studio', input)
       saved?.(value)
       close()
       notify('已保存听书与封面设置')
@@ -70,7 +96,8 @@ export function StudioSetup({
       wait(false)
     }
   }
-  const ready = (p: Studio) => (keys[p] === undefined ? data?.ready.includes(p) : !!keys[p])
+  const ready = (p: Studio) =>
+    keys[p] === undefined ? !(p === 'compatible' && changed) && data?.ready.includes(p) : !!keys[p]
   const options = speak ? Speakers.options : Painters.options
   return (
     <Modal
@@ -79,7 +106,7 @@ export function StudioSetup({
       close={close}
       footer={
         <>
-          {data && provider && data.ready.includes(provider) && (
+          {data && provider && data.ready.includes(provider) && !(provider === 'compatible' && changed) && (
             <Button
               className="quiet"
               disabled={busy}
@@ -88,7 +115,12 @@ export function StudioSetup({
               {keys[provider] === '' ? '撤销清除' : '清除密钥'}
             </Button>
           )}
-          <Button className="primary" busy={busy} disabled={!data || invalid} onClick={() => void save()}>
+          <Button
+            className="primary"
+            busy={busy}
+            disabled={!data || invalid || incomplete}
+            onClick={() => void save()}
+          >
             保存设置
           </Button>
         </>
@@ -117,7 +149,7 @@ export function StudioSetup({
                 items={options.map((value) => ({
                   value,
                   label: studioNames[value] + (value === 'minimax' ? ' 中国大陆' : ''),
-                  note: studioHosts[value],
+                  note: value === 'compatible' ? '自定义地址和模型' : studioHosts[value],
                   tag: ready(value) ? '已配置' : undefined,
                 }))}
                 pick={(v) => {
@@ -131,6 +163,36 @@ export function StudioSetup({
                   } else set({ ...data, painter: Painters.parse(v) })
                 }}
               />
+              {provider === 'compatible' && (
+                <>
+                  <Field label="接口地址 · Base URL">
+                    <input
+                      type="url"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      placeholder="https://example.com/v1"
+                      maxLength={1024}
+                      value={data.imageBase}
+                      onChange={(e) => {
+                        const imageBase = e.target.value
+                        if (imageEndpoint(imageBase) !== target) change({ ...keys, compatible: undefined })
+                        set({ ...data, imageBase })
+                      }}
+                    />
+                  </Field>
+                  {target ? (
+                    <p className="note endpoint">{target}</p>
+                  ) : (
+                    data.imageBase && (
+                      <p className="note">请填写 HTTPS 绘图地址，不含账号和查询参数。本机可用 HTTP。</p>
+                    )
+                  )}
+                  {changed && data.ready.includes('compatible') && (
+                    <p className="note">地址变更后，保存会清除旧密钥。</p>
+                  )}
+                </>
+              )}
               <KeyField
                 key={provider}
                 label={studioNames[provider] + ' API Key'}
@@ -186,6 +248,29 @@ export function StudioSetup({
                   </Field>
                 )}
               </div>
+            ) : data.painter === 'compatible' ? (
+              <div className="stack smallGap">
+                <Field label="绘图模型 ID">
+                  <input
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={256}
+                    placeholder="服务商提供的模型名称"
+                    value={data.images.compatible}
+                    onChange={(e) => set({ ...data, images: { ...data.images, compatible: e.target.value } })}
+                  />
+                </Field>
+                <Choice
+                  name="图片尺寸"
+                  value={data.imageSize}
+                  pick={(v) => set({ ...data, imageSize: imageSizes.find((x) => x === v) || 'default' })}
+                  items={imageSizes.map((value) => ({
+                    value,
+                    label: value === 'default' ? '服务默认尺寸' : value.replace('x', ' × '),
+                    note: value === '1024x1536' ? '竖版 · 2:3' : undefined,
+                  }))}
+                />
+              </div>
             ) : (
               <div className="stack smallGap">
                 <h3 className="ribbon">绘图模型</h3>
@@ -198,6 +283,7 @@ export function StudioSetup({
                 {invalid && <p className="note">请先在「听书」里补全音色 ID。</p>}
               </div>
             )}
+            {speak && incomplete && <p className="note">请在「画封面」里补全接口地址和模型 ID。</p>}
             <p className="note">
               密钥按平台加密保存在本机，不随书架导出。保存不计费。
               {speak ? '播放时分段发送正文，云端声音由 AI 合成。' : '生成时只发送画面描述，每次一张。'}
@@ -295,11 +381,35 @@ export function CoverEditor({
     [busy, wait] = useState(''),
     [setup, settings] = useState(false)
   const [config, configure] = useState<StudioStatus>()
+  const [expanded, expand] = useState(false)
+  const [unavailable, failed] = useState(false)
   useEffect(() => {
-    void request<StudioStatus>('/studio')
-      .then(configure)
-      .catch((e) => warn(msg(e)))
-  }, [])
+    if (setup || busy === '绘图') return
+    let pending: AbortController | undefined
+    function refresh() {
+      pending?.abort()
+      const { signal } = (pending = new AbortController())
+      void request<StudioStatus>('/studio', 'GET', undefined, signal)
+        .then((s) => {
+          if (!signal.aborted) {
+            configure(s)
+            failed(false)
+          }
+        })
+        .catch(() => {
+          if (!signal.aborted) {
+            configure(undefined)
+            failed(true)
+          }
+        })
+    }
+    refresh()
+    window.addEventListener('focus', refresh)
+    return () => {
+      pending?.abort()
+      window.removeEventListener('focus', refresh)
+    }
+  }, [setup, expanded, busy])
   const album = '/books/' + book.id + '/originals'
   const [items, list] = useState<Original[]>([])
   const [current, mark] = useState<string>()
@@ -319,7 +429,7 @@ export function CoverEditor({
       })
     return () => abort.abort()
   }, [album])
-  const painter = config ? studioNames[config.painter] : '云端'
+  const ready = config?.ready.includes(config.painter)
   const [prompt, describe] = useState(
     '竖版小说封面插画，' +
       (book.genre || '文学') +
@@ -570,27 +680,47 @@ export function CoverEditor({
             </button>
           ))}
         </div>
-        <details className="panel">
+        <details className="panel" onToggle={(e) => expand(e.currentTarget.open)}>
           <summary>
-            <WandSparkles size={20} />用 {painter} 画封面
+            <WandSparkles size={20} />
+            <strong className="painterInfo">
+              画封面
+              <small aria-live="polite">
+                {config ? (
+                  <>
+                    <b>{studioNames[config.painter]}</b> · {config.images[config.painter]}
+                    {config.painter === 'compatible' && <em>{new URL(config.imageBase).host}</em>}
+                  </>
+                ) : unavailable ? (
+                  '绘图设置读取失败'
+                ) : (
+                  '正在读取绘图设置…'
+                )}
+              </small>
+            </strong>
           </summary>
           <div className="stack smallGap">
             <Field label="画面描述">
               <textarea rows={4} maxLength={1200} value={prompt} onChange={(e) => describe(e.target.value)} />
             </Field>
-            <p className="note">
-              只发送上面的描述。每次{config?.ready.includes(config.painter) ? '生成一张' : '配置密钥'}
-              ，可能计费。出图后自动预览，下载无需再次绘图。
-            </p>
+            <p className="note">{ready ? '仅发送画面描述，每次生成一张，可能计费。' : '配置密钥不计费。'}</p>
             <div className="row wrapRow">
-              <Button disabled={!!busy} onClick={() => settings(true)}>
-                绘图设置
-              </Button>
+              {ready && (
+                <Button disabled={!!busy} onClick={() => settings(true)}>
+                  <SlidersHorizontal />
+                  绘图设置
+                </Button>
+              )}
               {busy === '绘图' ? (
                 <Button onClick={() => ctrl.current?.abort()}>停止绘图</Button>
               ) : (
-                <Button className="primary" disabled={!!busy || !prompt.trim()} onClick={() => void paint()}>
-                  {config?.ready.includes(config.painter) ? '生成一张' : '配置密钥'}
+                <Button
+                  className="primary"
+                  disabled={!!busy || (!!ready && !prompt.trim())}
+                  onClick={() => void paint()}
+                >
+                  {ready ? <WandSparkles /> : <SlidersHorizontal />}
+                  {ready ? '生成一张' : '绘图设置'}
                 </Button>
               )}
             </div>

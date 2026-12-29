@@ -47,6 +47,22 @@
 .studioSetup .choiceTrigger {
   width: 100%;
 }
+.studioSetup .endpoint,
+.painterInfo {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.painterInfo small,
+.painterInfo em {
+  display: block;
+  color: var(--muted);
+  font: 400 var(--note-size)/1.5 var(--sans, sans-serif);
+}
+.painterInfo b,
+.jacket summary svg {
+  color: var(--accent);
+  flex: none;
+}
 .studioSetup h3,
 .jacket h3,
 .listenHead h3 {
