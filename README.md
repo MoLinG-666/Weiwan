@@ -8,7 +8,7 @@
 
 [Linux、Mac 和 iPhone / iPad 试用版说明](docs/platforms.md)包含安装方法、签名限制与构建步骤。
 
-[安装和迁移](docs/devices.md) · [更新记录](CHANGELOG.md) · [开发与验收](#源码开发与验收) · [安全说明](SECURITY.md)
+[安装和迁移](docs/devices.md) · [更新记录](CHANGELOG.md) · [开发与验收](#源码开发与验收) · [安全说明](SECURITY.md) · [源码可用许可 MLPL-1.0](LICENSE)
 
 <p>
   <img src="docs/screens/reading.png" width="31%" alt="章节正文和听书入口">
@@ -224,3 +224,20 @@ npm start
 书架插画在 `art/afternoon.svg`，运行 `python3 scripts/print-art.py afternoon` 可重绘。八幅题材小图共用 `apps/web/public/genres.svg`。开屏与执笔原稿在 `art/opening.svg` 和 `art/inkling.svg`。安装 Pillow、numpy、librsvg 2 和 Noto Serif CJK 后，运行 `python3 scripts/opening.py` 生成两组 WebP 动画与静帧。可加 `--reader` 或 `--writer` 单独生成。
 
 离线字体「未完宋体」和「未完黑体」分别取自 Noto Serif CJK SC 和 Noto Sans CJK SC，各有常规与粗体两种字重。常规与粗体都覆盖常用简体、繁体和扩展汉字。加载顺序为内置常用字、同字体扩展字、系统字体。极少见的文字或表情仍由系统提供。离线文件可用 `python3 scripts/check-fonts.py` 检查字符覆盖范围和排版度量。重建时使用 Debian 的 fonts-noto-cjk、fontTools、Brotli 和 uharfbuzz，执行 `python3 scripts/serif.py`。版权和 SIL OFL 1.1 许可见 `apps/web/public/font-license.txt`。安装包和源码都附有制好的插图与字体。
+
+## 许可证
+
+未完书局由 Moling-666 创作，采用自定义源码可用许可证 [Moling Public License 1.0（MLPL-1.0）](LICENSE)。允许免费使用、闭源修改和免费分发。判断收费是否需要书面授权，先看用户花钱买到了什么。
+
+| 使用场景 | 许可条件 |
+| --- | --- |
+| 自用或公司内部使用，自己向模型厂商付费 | 允许。自行承担第三方服务费用 |
+| 接受小说委托、收取章节订阅费或销售自己的有声书 | 允许。无须向软件作者分成或署名未完书局。样书、预设封面等既有材料的权利另行核对 |
+| 用户已经取得软件，单独请人协助安装或排查故障 | 可收取自选的人工服务费。不得以此收费解锁软件 |
+| 免费发布闭源修改版 | 保留版权声明和许可全文，注明修改者和非官方身份 |
+| 复用语音接口代码开发独立的字幕配音工具 | 可以收费。对外提供时须保留声明并标明原作者和代码来源 |
+| 仅抽出原有代码、模块或素材，换个包装出售 | 须事先取得书面授权。第三方材料另按各自许可处理 |
+| 给未完书局换皮，靠广告、会员、充值分成或付费插件获利 | 须事先取得书面授权 |
+| 把未完书局的核心创作流程放进会员平台，或出售该软件的调用额度 | 须事先取得书面授权。客户端免费下载、运营者只收回成本也适用 |
+
+更多例子见[许可常见问题](docs/licensing.md)。独立软件的认定、署名示例、责任限制和违规补正规则以[许可全文](LICENSE)为准。第三方组件和模型服务适用各自条款。未附本许可的旧发行包不会自动改用新条款。

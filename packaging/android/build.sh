@@ -23,6 +23,7 @@ cp -R "$here/res/." res/
 cp "$base"/icons/book{,_adaptive}.png res/drawable-nodpi/
 cp "$here"/../../apps/web/public/{opening,still}.webp res/drawable-nodpi/
 cp "$base/bundle/fonts.bin" "$base/bundle/reader.cjs.gz" "$base/bundle/THIRD_PARTY.txt" assets/
+cp "$here/../../LICENSE" assets/LICENSE
 cp "$base/sources/libnode_android_arm64/LICENSE" assets/Node-LICENSE.txt
 cp "$base/sources/laku-license" assets/libnode-LICENSE.txt
 for f in "$ndk"/toolchains/llvm/prebuilt/linux-x86_64/NOTICE{,.txt} "$ndk"/NOTICE; do

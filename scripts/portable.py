@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as directory:
     target.mkdir()
     for name in ['apps/server/dist', 'apps/web/dist', 'packages/shared/dist', 'docs']:
         shutil.copytree(ROOT / name, target / name)
-    for name in ['README.md', '.env.example', 'apps/server/package.json', 'packages/shared/package.json']:
+    for name in ['README.md', 'LICENSE', '.env.example', 'apps/server/package.json', 'packages/shared/package.json']:
         shutil.copy2(ROOT / name, target / name)
     (target / 'data').mkdir(mode=0o700)
     (target / 'runtime').mkdir()

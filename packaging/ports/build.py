@@ -14,6 +14,7 @@ def copy(a,b):
     b.parent.mkdir(parents=True,exist_ok=True)
     shutil.copy(a,b)
 def common(dest,mobile=False):
+    copy(root/'LICENSE',dest/'LICENSE')
     for file in ['reader.cjs','fonts.bin','THIRD_PARTY.txt']:
         copy(bundle/file,dest/file)
     if not mobile:

@@ -22,7 +22,7 @@ for i in range(spread.n_frames):
     frame=spread.convert('RGBA').resize((320,292), Image.Resampling.LANCZOS)
     strip.paste(frame, (320*(i%10),292*(i//10)),frame)
 strip.save(out/'arrival.bmp')
-notices=[base/'bundle/THIRD_PARTY.txt',src/'node24.24.LICENSE',out/'LICENSE.txt',src/'zlib-1.3.1/LICENSE']
+notices=[here.parents[1]/'LICENSE',base/'bundle/THIRD_PARTY.txt',src/'node24.24.LICENSE',out/'LICENSE.txt',src/'zlib-1.3.1/LICENSE']
 (out/'Notices.txt').write_bytes(b'\xef\xbb\xbf'+b'\r\n\r\n'.join(p.read_bytes() for p in notices))
 resources=''
 defs=''
