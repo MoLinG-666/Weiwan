@@ -25,7 +25,10 @@ function start() {
   const { db, claimStore } = require('../../apps/server/src/db.ts')
   const { createApp } = require('../../apps/server/src/http.ts')
   const files = require('weiwan-pages')
-  const release = claimStore(process.platform === 'android')
+  const release = claimStore(process.platform === 'android' || process.argv[3] === '--ios')
+  const desktop = process.argv[3] === '--desktop'
+  let windows = 0
+  let lastWindow = Date.now()
   const token = randomBytes(32).toString('hex')
   const preferred = path.join(home, 'port.txt')
   const fontFile = path.join(__dirname, 'fonts.bin')
@@ -53,15 +56,45 @@ function start() {
         res.on('close', () => stream.destroy())
         return stream.pipe(res)
       }
+      if (desktop && req.path === '/bridge.js')
+        return res
+          .type(asset.type)
+          .send(Buffer.concat([asset.body, Buffer.from('\n;(' + watchDesktop.toString() + ')()')]))
       res.type(asset.type).send(asset.body)
     },
     (req, res, next) => {
       if (/^\/api(?:\/|$)/i.test(req.path) && req.get('X-Weiwan-Window') !== token)
         return res.status(403).json({ error: '请从未完书局的应用图标重新打开。' })
+      if (desktop && req.path === '/api/window' && req.method === 'GET' && req.hostname === '127.0.0.1') {
+        windows++
+        res.on('close', () => {
+          windows--
+          lastWindow = Date.now()
+        })
+        res.set({ 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' })
+        res.flushHeaders()
+        return
+      }
       next()
     },
   )
   const server = createServer(app)
+  if (desktop) {
+    const stop = () => {
+      server.closeAllConnections()
+      process.exit(0)
+    }
+    setInterval(() => {
+      if (
+        !windows &&
+        Date.now() - lastWindow > 120000 &&
+        !db.prepare("SELECT 1 FROM tasks WHERE status='running' LIMIT 1").get()
+      )
+        stop()
+    }, 15000).unref()
+    process.once('SIGTERM', stop)
+    process.once('SIGINT', stop)
+  }
   server.requestTimeout = 300000
   let port = 0
   try {
@@ -88,6 +121,7 @@ function start() {
     }
   })
   process.once('exit', () => {
+    if (desktop) fs.rmSync(handoff, { force: true })
     release()
     db.close()
   })
@@ -101,6 +135,16 @@ function start() {
     process.stdin.resume()
   }
   listen()
+}
+async function watchDesktop() {
+  for (;;) {
+    try {
+      const res = await window.fetch('/api/window')
+      if (!res.ok) return
+      await res.text()
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 5000))
+  }
 }
 try {
   start()

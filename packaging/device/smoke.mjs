@@ -97,7 +97,7 @@ try {
     return r.data
   }
   const books = await api('/books')
-  assert.equal((await api('/health')).version, '1.9.1')
+  assert.equal((await api('/health')).version, '1.10.0')
   await page.getByRole('heading', { name: '我的书架' }).waitFor()
   for (const file of [
     'radio.webp',
@@ -158,7 +158,8 @@ try {
       await page.getByText('我的书架', { exact: true }).waitFor()
     }
     assert.equal((await api('/books')).length, 2)
-    await page.waitForLoadState('networkidle')
+    await page.locator('.openBook').nth(1).waitFor()
+    await page.evaluate(() => document.fonts.ready)
     if (out) await page.screenshot({ path: out + '/shelf.png' })
     const first = await api('/books/' + id)
     assert.equal(first.branches.length, 4)
@@ -264,7 +265,7 @@ try {
   } finally {
     await api(copyPath, 'DELETE', {})
   }
-  console.log('PASS 1.9.1 sample assets, bookshelf, passage search, pagination and derived snapshot index')
+  console.log('PASS 1.10.0 sample assets, bookshelf, passage search, pagination and derived snapshot index')
   await checkProfile(api)
   assert.deepEqual(errors, [])
 } finally {
