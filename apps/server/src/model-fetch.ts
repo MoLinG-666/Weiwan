@@ -24,7 +24,7 @@ export async function modelFetch(url: URL, init: ServiceRequest) {
   }
 }
 
-export function requestOnce(url: URL, init: ServiceRequest) {
+export function requestOnce(url: URL, init: ServiceRequest, pinned?: { address: string; family: number }) {
   const send = url.protocol === 'https:' ? httpsRequest : httpRequest
   return new Promise<Response>((resolve, reject) => {
     const req = send(
@@ -33,6 +33,11 @@ export function requestOnce(url: URL, init: ServiceRequest) {
         method: init.method,
         signal: init.signal,
         agent: false,
+        ...(pinned && {
+          autoSelectFamily: false,
+          family: pinned.family,
+          lookup: (_name, _opts, done) => done(null, pinned.address, pinned.family),
+        }),
         headers: {
           ...init.headers,
           ...(init.body !== undefined && { 'Content-Length': Buffer.byteLength(init.body) }),

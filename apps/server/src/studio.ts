@@ -1,5 +1,13 @@
 import { Router } from 'express'
-import { CoverArt, StudioConfig, Studios, z, type StudioStatus, type Studio } from '@weiwan/shared'
+import {
+  CoverArt,
+  imageEndpoint,
+  StudioConfig,
+  Studios,
+  z,
+  type StudioStatus,
+  type Studio,
+} from '@weiwan/shared'
 import { check, uid, now } from './config.js'
 import { atomic, many, must, one, run, setting, setSetting } from './db.js'
 import { generateMedia } from './media.js'
@@ -55,7 +63,12 @@ function current(revision: string) {
 }
 studio.put('/studio', (req, res) => {
   const { keys, revision, ...input } = changes.parse(req.body)
-  current(revision)
+  const prior = current(revision)
+  if (input.painter === 'compatible' || keys.compatible) {
+    check(input.imageBase && input.images.compatible, '请填写兼容接口地址和绘图模型 ID')
+  }
+  if (imageEndpoint(prior.imageBase) !== imageEndpoint(input.imageBase) && !keys.compatible)
+    keys.compatible = ''
   atomic(() => {
     for (const p of Studios.options) {
       const key = keys[p]

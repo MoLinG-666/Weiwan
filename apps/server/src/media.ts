@@ -1,7 +1,9 @@
 import { realtime } from './realtime.js'
-import { studioHosts, studioNames, type StudioStatus, type Studio } from '@weiwan/shared'
+import { lookup } from 'node:dns/promises'
+import { BlockList } from 'node:net'
+import { imageEndpoint, studioHosts, studioNames, type StudioStatus, type Studio } from '@weiwan/shared'
 import { check, HttpError } from './config.js'
-import { modelFetch } from './model-fetch.js'
+import { modelFetch, requestOnce } from './model-fetch.js'
 
 type Call = {
   path: string
@@ -60,6 +62,12 @@ function image(s: StudioStatus, prompt: string): Call {
   const p = s.painter
   const model = s.images[p]
   switch (p) {
+    case 'compatible':
+      return {
+        path: '',
+        format: 'base64',
+        body: { model, prompt, n: 1, ...(s.imageSize !== 'default' && { size: s.imageSize }) },
+      }
     case 'minimax':
     case 'international':
       return {
@@ -119,8 +127,62 @@ async function read(response: Response, limit: number) {
     await reader.cancel().catch(() => {})
   }
 }
+const restricted = new BlockList()
+for (const range of [
+  '0.0.0.0/8',
+  '10.0.0.0/8',
+  '100.64.0.0/10',
+  '127.0.0.0/8',
+  '169.254.0.0/16',
+  '172.16.0.0/12',
+  '192.0.0.0/24',
+  '192.168.0.0/16',
+  '198.18.0.0/15',
+  '224.0.0.0/3',
+]) {
+  const [address, prefix] = range.split('/')
+  restricted.addSubnet(address, Number(prefix))
+}
+const globalV6 = new BlockList()
+globalV6.addSubnet('2000::', 3, 'ipv6')
+restricted.addSubnet('2002::', 16, 'ipv6')
+restricted.addSubnet('2001::', 32, 'ipv6')
+async function downloadImage(link: string, endpoint: URL, signal: AbortSignal) {
+  const url = new URL(link, endpoint)
+  const same = url.origin === endpoint.origin
+  check(
+    !url.username && !url.password && (same || url.protocol === 'https:'),
+    '绘图服务返回了不安全的图片地址',
+    502,
+  )
+  const init = { method: 'GET', headers: { Accept: 'image/*' }, redirect: 'error', signal } as const
+  let response: Response
+  if (same) response = await modelFetch(url, init)
+  else {
+    // Connect to the exact public address checked here, even if the DNS answer changes.
+    const ip = await lookup(url.hostname.replace(/^\[|\]$/g, ''))
+    check(
+      (ip.family === 4 || globalV6.check(ip.address, 'ipv6')) &&
+        !restricted.check(ip.address, ip.family === 4 ? 'ipv4' : 'ipv6'),
+      '图片地址必须指向公网',
+      502,
+    )
+    response = await requestOnce(url, init, ip)
+  }
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {})
+    throw new HttpError(502, '原图下载失败，请核对绘图服务的图片链接')
+  }
+  return (await read(response, 18_000_000)).toString('base64')
+}
 type InlinePart = { inlineData?: { data?: string }; thought?: boolean }
-function decode(format: Call['format'], bytes: Buffer, name: string) {
+async function decode(
+  format: Call['format'],
+  bytes: Buffer,
+  name: string,
+  endpoint: URL,
+  signal: AbortSignal,
+) {
   if (format === 'audio') {
     check(
       bytes.length >= 3 &&
@@ -158,7 +220,7 @@ function decode(format: Call['format'], bytes: Buffer, name: string) {
     )
     return { mp3: Buffer.from(hex, 'hex').toString('base64') }
   }
-  const src: unknown =
+  let src: unknown =
     format === 'miniImage'
       ? result.data?.image_base64?.[0]
       : format === 'inline'
@@ -166,18 +228,29 @@ function decode(format: Call['format'], bytes: Buffer, name: string) {
             (part: InlinePart) => !part.thought && part.inlineData?.data,
           )?.inlineData.data
         : result.data?.[0]?.b64_json
+  const link = result.data?.[0]?.url
+  if (format === 'base64' && !src && typeof link === 'string' && link.trim()) {
+    if (link.startsWith('data:image/')) src = link
+    else {
+      check(link.length <= 16384, '图片地址过长', 502)
+      src = await downloadImage(link, endpoint, signal)
+    }
+  }
+  if (typeof src === 'string') src = src.replace(/^data:image\/(?:png|jpeg|webp);base64,/i, '')
   check(
     typeof src === 'string' && src.length <= 24_000_000 && /^[A-Za-z0-9+/]+={0,2}$/.test(src),
     name + ' 未返回可用图片，请调整描述或检查权限',
     502,
   )
-  const mime = src.startsWith('iVBOR')
-    ? 'png'
-    : src.startsWith('UklGR')
-      ? 'webp'
-      : src.startsWith('/9j/')
-        ? 'jpeg'
-        : null
+  const head = Buffer.from(src.slice(0, 16), 'base64')
+  const mime =
+    head.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
+      ? 'png'
+      : head.toString('ascii', 0, 4) === 'RIFF' && head.toString('ascii', 8, 12) === 'WEBP'
+        ? 'webp'
+        : src.startsWith('/9j/')
+          ? 'jpeg'
+          : null
   check(mime, '不支持的封面格式', 502)
   return { src: 'data:image/' + mime + ';base64,' + src }
 }
@@ -196,7 +269,11 @@ export async function generateMedia(
   try {
     if (kind === 'speaker' && provider === 'openai') return await realtime(s.speech.openai, input, key, abort)
     const call = kind === 'speaker' ? speech(s, input) : image(s, input)
-    const response = await modelFetch(new URL('https://' + studioHosts[provider] + call.path), {
+    const target =
+      provider === 'compatible' ? imageEndpoint(s.imageBase) : 'https://' + studioHosts[provider] + call.path
+    check(target, '请核对绘图接口地址')
+    const endpoint = new URL(target)
+    const response = await modelFetch(endpoint, {
       method: 'POST',
       headers: { ...auth(provider, key), ...call.headers, 'Content-Type': 'application/json' },
       body: JSON.stringify(call.body),
@@ -223,7 +300,7 @@ export async function generateMedia(
       response,
       call.format === 'audio' ? 16_000_000 : kind === 'speaker' ? 33_000_000 : 25_000_000,
     )
-    return decode(call.format, bytes, name)
+    return await decode(call.format, bytes, name, endpoint, abort)
   } catch (e) {
     if (e instanceof HttpError) throw e
     throw new HttpError(
