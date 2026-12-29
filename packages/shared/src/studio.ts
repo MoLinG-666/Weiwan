@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 export const Speakers = z.enum(['minimax', 'international', 'silicon', 'openai', 'eleven', 'fish'])
-export const Painters = z.enum(['minimax', 'international', 'ark', 'openai', 'gemini'])
-export const Studios = z.enum([...Speakers.options, 'ark', 'gemini'])
+export const Painters = z.enum(['minimax', 'international', 'ark', 'openai', 'gemini', 'compatible'])
+export const Studios = z.enum([...Speakers.options, 'ark', 'gemini', 'compatible'])
 export type Speaker = z.infer<typeof Speakers>
 export type Painter = z.infer<typeof Painters>
 export type Studio = z.infer<typeof Studios>
@@ -15,8 +15,9 @@ export const studioNames: Record<Studio, string> = {
   fish: 'Fish Audio',
   ark: '火山方舟',
   gemini: 'Google Gemini',
+  compatible: 'OpenAI 兼容',
 }
-export const studioHosts: Record<Studio, string> = {
+export const studioHosts: Record<Exclude<Studio, 'compatible'>, string> = {
   minimax: 'api.minimax.cn',
   international: 'api.minimax.io',
   silicon: 'api.siliconflow.cn',
@@ -94,12 +95,35 @@ function speech(provider: Speaker) {
     })
     .default({})
 }
-function paint(provider: Painter) {
+export const imageSizes = ['default', '1024x1536', '1024x1792', '1024x1024', '1536x1024'] as const
+export function imageEndpoint(value: string) {
+  try {
+    const raw = value.trim()
+    if (!/^https?:\/\//i.test(raw) || /[?#\\\s]/.test(raw)) return
+    const url = new URL(raw)
+    if (url.username || url.password) return
+    if (url.protocol !== 'https:' && !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) return
+    const path = url.pathname.replace(/\/+$/, '')
+    if (/\/(chat\/completions|responses|models)$/.test(path)) return
+    url.pathname = path.endsWith('/images/generations') ? path : (path || '/v1') + '/images/generations'
+    return url.href
+  } catch {
+    return
+  }
+}
+function paint(provider: Exclude<Painter, 'compatible'>) {
   return z.enum(imageModels[provider]).default(imageModels[provider][0])
 }
 export const StudioConfig = z.object({
   speaker: Speakers.default('minimax'),
   painter: Painters.default('minimax'),
+  imageBase: z
+    .string()
+    .trim()
+    .max(1024)
+    .refine((v) => !v || !!imageEndpoint(v), '请填写 HTTPS 绘图地址，不能包含账号、参数或片段')
+    .default(''),
+  imageSize: z.enum(imageSizes).default('default'),
   speech: z
     .object({
       minimax: speech('minimax'),
@@ -117,6 +141,7 @@ export const StudioConfig = z.object({
       ark: paint('ark'),
       openai: paint('openai'),
       gemini: paint('gemini'),
+      compatible: z.string().trim().max(256).default(''),
     })
     .default({}),
 })
