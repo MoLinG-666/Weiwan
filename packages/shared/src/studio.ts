@@ -96,6 +96,73 @@ function speech(provider: Speaker) {
     .default({})
 }
 export const imageSizes = ['default', '1024x1536', '1024x1792', '1024x1024', '1536x1024'] as const
+export const imageRatios = ['2:3', '7:10', '3:4', '4:5', '9:16', '1:1', '5:4', '4:3', '3:2', '16:9', '21:9']
+export function painterRatios(provider: Painter, model: string) {
+  if (provider !== 'gemini') return imageRatios
+  const ratios = imageRatios.filter((ratio) => ratio !== '7:10')
+  return model === 'gemini-3.1-flash-image' ? [...ratios, '1:4', '4:1', '1:8', '8:1'] : ratios
+}
+
+export function ratioLabel(width: number, height: number) {
+  let a = width,
+    b = height
+  while (b) [a, b] = [b, a % b]
+  return width / a + ':' + height / a
+}
+
+type Frame =
+  { error: string } | { ratio?: string; size?: string; width?: number; height?: number; error?: never }
+
+// Ratios and explicit pixel sizes share the same resolver in the editor and the request handler.
+export function resolveFrame(p: Painter, model: string, frame: string): Frame {
+  if (frame === 'default') {
+    if (p === 'compatible') return {}
+    frame = '2:3'
+  }
+  const pair = /^([1-9]\d{0,3})([:x])([1-9]\d{0,3})$/.exec(frame)
+  if (!pair) return { error: '宽和高请填 1 至 9999 的整数' }
+  let width = Number(pair[1]),
+    height = Number(pair[3])
+  const pixels = pair[2] === 'x'
+  const ratio = ratioLabel(width, height)
+  if (p === 'gemini') {
+    const supported = painterRatios(p, model).find((r) => {
+      const [w, h] = r.split(':').map(Number)
+      return width * h === height * w
+    })
+    return supported && !pixels ? { ratio: supported } : { error: '该模型只支持列表中的比例' }
+  }
+  const mini = p === 'minimax' || p === 'international'
+  if (mini && !pixels && ['1:1', '2:3', '3:2', '3:4', '4:3', '9:16', '16:9', '7:3'].includes(ratio))
+    return { ratio: ratio === '7:3' ? '21:9' : ratio }
+  if (!pixels) {
+    // Preserve the exact ratio when choosing a multiple of the provider's pixel grid.
+    const [w, h] = ratio.split(':').map(Number)
+    const step = mini || p === 'compatible' ? 8 : 16
+    const target = mini ? 1048576 : p === 'ark' ? 1664 * 2496 : w === h ? 1048576 : 1024 * 1536
+    const scale = Math.max(1, Math.round(Math.sqrt(target / (w * h)) / step)) * step
+    width = w * scale
+    height = h * scale
+  }
+  const small = Math.min(width, height),
+    large = Math.max(width, height)
+  const area = width * height
+  if (mini) {
+    if (small < 512 || large > 2048 || width % 8 || height % 8)
+      return { error: 'MiniMax 宽高须为 512 至 2048 之间的 8 的倍数' }
+    return { width, height }
+  }
+  if (
+    p === 'openai' &&
+    (width % 16 || height % 16 || large > 3840 || large > small * 3 || area < 655360 || area > 8294400)
+  )
+    return { error: '宽高须为 16 的倍数，长边最多 3840，比例不超过 3 倍，总像素 65.54 至 829.44 万' }
+  if (p === 'ark' && (area < 3686400 || area > 16777216 || large > small * 16))
+    return { error: '请调整火山方舟画幅，总像素需在 368.64 至 1677.72 万之间，长宽相差不超过 16 倍' }
+  if (p === 'compatible' && (large > 8192 || area > 33554432))
+    return { error: '长边最多 8192，总像素最多 3355 万' }
+  return { size: width + 'x' + height, width, height }
+}
 export function imageEndpoint(value: string) {
   try {
     const raw = value.trim()
@@ -124,6 +191,8 @@ export const StudioConfig = z.object({
     .refine((v) => !v || !!imageEndpoint(v), '请填写 HTTPS 绘图地址，不能包含账号、参数或片段')
     .default(''),
   imageSize: z.enum(imageSizes).default('default'),
+  imageFrames: z.record(Painters, z.string().max(9)).default({}),
+  imageBase64: z.boolean().default(false),
   speech: z
     .object({
       minimax: speech('minimax'),
@@ -146,4 +215,7 @@ export const StudioConfig = z.object({
     .default({}),
 })
 export type StudioConfig = z.infer<typeof StudioConfig>
+export function savedFrame(s: StudioConfig) {
+  return s.imageFrames[s.painter] ?? (s.painter === 'compatible' ? s.imageSize : '2:3')
+}
 export type StudioStatus = StudioConfig & { ready: Studio[]; revision: string }

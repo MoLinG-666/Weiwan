@@ -2,6 +2,8 @@ import { Router } from 'express'
 import {
   CoverArt,
   imageEndpoint,
+  resolveFrame,
+  Painters,
   StudioConfig,
   Studios,
   z,
@@ -10,7 +12,7 @@ import {
 } from '@weiwan/shared'
 import { check, uid, now } from './config.js'
 import { atomic, many, must, one, run, setting, setSetting } from './db.js'
-import { generateMedia } from './media.js'
+import { generateMedia, fetchOriginal, ImageDownloadError } from './media.js'
 import { seal, unseal } from './profiles.js'
 
 export const studio: Router = Router()
@@ -64,6 +66,13 @@ function current(revision: string) {
 studio.put('/studio', (req, res) => {
   const { keys, revision, ...input } = changes.parse(req.body)
   const prior = current(revision)
+  for (const p of Painters.options) {
+    const frame = input.imageFrames[p]
+    if (frame !== undefined) {
+      const { error } = resolveFrame(p, input.images[p], frame)
+      if (error) check(false, error)
+    }
+  }
   if (input.painter === 'compatible' || keys.compatible) {
     check(input.imageBase && input.images.compatible, '请填写兼容接口地址和绘图模型 ID')
   }
@@ -78,16 +87,31 @@ studio.put('/studio', (req, res) => {
   })
   res.json(config())
 })
+// Keep signed image links out of logs, browser storage and book backups.
+type PendingPicture = { id: string; link: string; endpoint: URL; message: string; busy: boolean }
+const pictures = new Map<string, PendingPicture>()
+function pendingInfo(p: PendingPicture) {
+  return { retry: p.id, message: p.message }
+}
+studio.get('/books/:id/pending-image', (req, res) => {
+  const pending = pictures.get(req.params.id)
+  res.json(pending ? pendingInfo(pending) : {})
+})
 for (const kind of ['speaker', 'painter'] as const) {
   const speak = kind === 'speaker'
   studio.post(speak ? '/studio/speak' : '/studio/illustrate', async (req, res) => {
     const s = current(z.string().uuid().parse(req.body?.revision))
-    const input = z
-      .string()
-      .trim()
-      .min(1)
-      .max(speak ? 1000 : 1200)
-      .parse(req.body?.[speak ? 'text' : 'prompt'])
+    if (!speak && req.body.frame !== undefined)
+      s.imageFrames[s.painter] = z.string().max(9).parse(req.body.frame)
+    const retry = speak ? undefined : z.string().uuid().optional().parse(req.body?.retry)
+    const input = retry
+      ? ''
+      : z
+          .string()
+          .trim()
+          .min(1)
+          .max(speak ? 1000 : 1200)
+          .parse(req.body?.[speak ? 'text' : 'prompt'])
     const book = speak ? undefined : z.string().uuid().optional().parse(req.body?.bookId)
     if (book) {
       must('SELECT id FROM books WHERE id=?', book)
@@ -103,8 +127,47 @@ for (const kind of ['speaker', 'painter'] as const) {
     }
     const controller = new AbortController()
     res.once('close', () => controller.abort())
-    const result = await generateMedia(s, kind, input, unseal(setting(secretKey(s[kind]))), controller.signal)
+    let result
+    const pending = book ? pictures.get(book) : undefined
+    try {
+      if (retry) {
+        check(pending && pending.id === retry, '下载链接已过期，请查看绘图服务的生成记录', 410)
+        check(!pending.busy, '正在取回原图', 409)
+        pending.busy = true
+        result = await fetchOriginal(
+          pending.link,
+          pending.endpoint,
+          AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]),
+        )
+      } else {
+        check(!pending, '已有待下载的原图，请先重试下载或放弃该链接', 409)
+        result = await generateMedia(s, kind, input, unseal(setting(secretKey(s[kind]))), controller.signal)
+      }
+    } catch (e) {
+      if (!(e instanceof ImageDownloadError) || !book) throw e
+      const picture = pending ?? {
+        id: uid(),
+        link: e.link,
+        endpoint: e.endpoint,
+        message: e.message,
+        busy: false,
+      }
+      picture.message = e.message
+      if (!pending) {
+        pictures.set(book, picture)
+        setTimeout(
+          () => {
+            if (pictures.get(book) === picture) pictures.delete(book)
+          },
+          30 * 60 * 1000,
+        ).unref()
+      }
+      return res.json(pendingInfo(picture))
+    } finally {
+      if (pending && pending.id === retry) pending.busy = false
+    }
     if (book && 'src' in result && result.src) {
+      if (retry && pictures.get(book) === pending) pictures.delete(book)
       // Keep the paid result even if the client goes away before decoding it.
       const { src } = result
       const item = { id: uid(), created: now(), mime: src.slice(5, src.indexOf(';')) }
@@ -170,6 +233,15 @@ studio.put(picture, (req, res) => {
 studio.delete(picture, (req, res) => {
   const removed = run('DELETE FROM cover_originals WHERE book_id=? AND id=?', req.params.id, req.params.image)
   check(removed.changes, '原图不存在或已删除', 404)
+  res.json({ ok: true })
+})
+
+studio.delete('/books/:id/pending-image/:token', (req, res) => {
+  const picture = pictures.get(req.params.id)
+  if (picture && picture.id === req.params.token) {
+    check(!picture.busy, '正在取回原图', 409)
+    pictures.delete(req.params.id)
+  }
   res.json({ ok: true })
 })
 

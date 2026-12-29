@@ -183,6 +183,21 @@ test('Realtime sends one request to the selected voice and joins PCM into a WAV'
     server.close()
   }
 })
+test('picture dimensions match each provider and DNS can skip a private first result', async () => {
+  const { resolveFrame, painterRatios } = await import('@weiwan/shared')
+  const { publicImageAddress } = await import('../apps/server/src/media.js')
+  assert.deepEqual(resolveFrame('minimax', 'image-01', '7:10'), { width: 840, height: 1200 })
+  assert.deepEqual(resolveFrame('international', 'image-01', '32:18'), { ratio: '16:9' })
+  assert(resolveFrame('minimax', 'image-01', '521x1024').error)
+  assert.equal(resolveFrame('gemini', '', '7:10').error, '该模型只支持列表中的比例')
+  for (const p of Painters.options)
+    for (const r of painterRatios(p, '')) assert(!resolveFrame(p, '', r).error, p + ' ' + r)
+  const local = { address: '198.18.1.1', family: 4 }
+  const external = { address: '8.8.8.8', family: 4 }
+  assert.equal(publicImageAddress([local, external]), external)
+  assert.equal(publicImageAddress([local]), undefined)
+})
+
 test('normalize compatible image base and reject ambiguous URLs', () => {
   for (const suffix of ['', '/', '/v1/', '/v1/images/generations/'])
     assert.equal(imageEndpoint('https://example.com' + suffix), 'https://example.com/v1/images/generations')
@@ -431,6 +446,48 @@ test('paid pictures survive edits, stay scoped to their book and never evict ear
       db.exec('DROP TRIGGER no_space')
     }
     assert.equal(calls, 3)
+    const current = (await (await call('/studio')).json()) as StudioStatus
+    const config = (await (
+      await call(
+        '/studio',
+        {
+          ...current,
+          painter: 'compatible',
+          imageBase: 'https://example.com',
+          images: { ...current.images, compatible: 'test' },
+          imageBase64: true,
+          keys: { compatible: crypto.randomUUID() },
+        },
+        'PUT',
+      )
+    ).json()) as StudioStatus
+    let generations = 0,
+      downloads = 0
+    globalThis.fetch = async (_, init) => {
+      if (init?.method === 'POST') {
+        generations++
+        const body = JSON.parse(String(init.body))
+        assert.equal(body.size, '1200x1800')
+        assert.equal(body.response_format, 'b64_json')
+        return Response.json({ data: [{ url: '/original.png?token=secret' }] })
+      }
+      assert.equal(init?.method, 'GET')
+      return ++downloads === 1 ? new Response('', { status: 503 }) : new Response(bytes)
+    }
+    const request = { bookId: other, revision: config.revision, prompt: '夜航' }
+    assert.equal((await call('/studio/illustrate', { ...request, frame: '0:1' })).status, 400)
+    const pending = (await (await call('/studio/illustrate', { ...request, frame: '1200x1800' })).json()) as {
+      retry: string
+    }
+    assert(pending.retry)
+    assert(!JSON.stringify(pending).includes('secret'))
+    assert.deepEqual(await (await call('/books/' + other + '/pending-image')).json(), pending)
+    assert.equal((await call('/studio/illustrate', request)).status, 409)
+    const repeat = () => call('/studio/illustrate', { ...request, retry: pending.retry })
+    assert.equal(((await (await repeat()).json()) as { src: string }).src, src)
+    assert.equal((await repeat()).status, 410)
+    assert.equal(generations, 1)
+    assert.equal(downloads, 2)
   } finally {
     app.closeAllConnections()
     app.close()

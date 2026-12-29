@@ -541,7 +541,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR args, int show) {
   WCHAR local[MAX_PATH];
   if (FAILED(
           SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA | CSIDL_FLAG_CREATE, NULL, SHGFP_TYPE_CURRENT, local)) ||
-      !under(home, local, L"Weiwan") || !under(binaries, home, L"runtime-1.10.0") ||
+      !under(home, local, L"Weiwan") || !under(binaries, home, L"runtime-1.10.1") ||
       !under(ticketPath, home, L"window.txt")) {
     MessageBoxW(NULL, LOCAL("无法找到本机应用数据目录。", "Could not find your application data directory."),
                 appName, MB_ICONERROR);

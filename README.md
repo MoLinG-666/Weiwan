@@ -2,9 +2,9 @@
 
 给一部小说写下第一句灵感，然后坐下来看它连载。读到一半想换个结局，可以从一句话旁边分出另一条时间线，原来的故事还在。
 
-**中文互动阅读器 · Android / Windows / Linux / macOS / iOS / iPadOS / 本机浏览器 · 1.10.0**
+**中文互动阅读器 · Android / Windows / Linux / macOS / iOS / iPadOS / 本机浏览器 · 1.10.1**
 
-[下载未完书局 v1.10.0](https://github.com/MoLinG-666/Weiwan/releases/tag/v1.10.0) · [查看所有版本](https://github.com/MoLinG-666/Weiwan/releases)
+[下载未完书局 v1.10.1](https://github.com/MoLinG-666/Weiwan/releases/tag/v1.10.1) · [查看所有版本](https://github.com/MoLinG-666/Weiwan/releases)
 
 [Linux、Mac 和 iPhone / iPad 试用版说明](docs/platforms.md)包含安装方法、签名限制与构建步骤。
 

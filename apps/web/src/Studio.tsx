@@ -5,7 +5,8 @@ import {
   studioHosts,
   speechModels,
   imageModels,
-  imageSizes,
+  savedFrame,
+  resolveFrame,
   imageEndpoint,
   Speakers,
   Painters,
@@ -15,8 +16,9 @@ import {
   type Book,
 } from '@weiwan/shared'
 import { ZoomIn, Headphones, ImagePlus, WandSparkles, SlidersHorizontal, RotateCcw } from 'lucide-react'
-import { Button, Modal, Notice, Field, Toggle, Loading } from './ui'
+import { Ask, Button, Modal, Notice, Field, Toggle, Loading } from './ui'
 import { Choice } from './Choice'
+import { ImageFrame } from './ImageFrame'
 import { KeyField } from './ModelTools'
 import { request, post, put, del, msg, notify } from './api'
 import { Album, CoverPreview, thumbnail, type Original } from './CoverPreview'
@@ -67,11 +69,12 @@ export function StudioSetup({
   const target = imageEndpoint(data?.imageBase || '')
   const changed = target !== imageEndpoint(original.current?.imageBase || '')
   const incomplete = data?.painter === 'compatible' && (!target || !data.images.compatible.trim())
+  const frameError = data && resolveFrame(data.painter, data.images[data.painter], savedFrame(data)).error
   function updateVoice(changes: { voice?: string; model?: string }) {
     if (data) set({ ...data, speech: { ...data.speech, [data.speaker]: { ...current, ...changes } } })
   }
   async function save() {
-    if (!data || busy || incomplete || !original.current) return
+    if (!data || busy || incomplete || frameError || !original.current) return
     wait(true)
     warn('')
     try {
@@ -82,6 +85,7 @@ export function StudioSetup({
               ...data,
               imageBase: prior.imageBase,
               imageSize: prior.imageSize,
+              imageBase64: prior.imageBase64,
               images: { ...data.images, compatible: prior.images.compatible },
               keys: { ...keys, compatible: keys.compatible === '' ? '' : undefined },
             }
@@ -118,7 +122,7 @@ export function StudioSetup({
           <Button
             className="primary"
             busy={busy}
-            disabled={!data || invalid || incomplete}
+            disabled={!data || invalid || incomplete || !!frameError}
             onClick={() => void save()}
           >
             保存设置
@@ -160,7 +164,11 @@ export function StudioSetup({
                       : data.speech
                     set({ ...data, speaker, speech })
                     customize(false)
-                  } else set({ ...data, painter: Painters.parse(v) })
+                  } else {
+                    const imageFrames = { ...data.imageFrames }
+                    if (frameError) imageFrames[data.painter] = original.current?.imageFrames[data.painter]
+                    set({ ...data, imageFrames, painter: Painters.parse(v) })
+                  }
                 }}
               />
               {provider === 'compatible' && (
@@ -260,16 +268,14 @@ export function StudioSetup({
                     onChange={(e) => set({ ...data, images: { ...data.images, compatible: e.target.value } })}
                   />
                 </Field>
-                <Choice
-                  name="图片尺寸"
-                  value={data.imageSize}
-                  pick={(v) => set({ ...data, imageSize: imageSizes.find((x) => x === v) || 'default' })}
-                  items={imageSizes.map((value) => ({
-                    value,
-                    label: value === 'default' ? '服务默认尺寸' : value.replace('x', ' × '),
-                    note: value === '1024x1536' ? '竖版 · 2:3' : undefined,
-                  }))}
-                />
+                <div className="titleRow">
+                  直接返回图片 · Base64
+                  <Toggle
+                    label="直接返回图片"
+                    checked={data.imageBase64}
+                    onChange={(v) => set({ ...data, imageBase64: v })}
+                  />
+                </div>
               </div>
             ) : (
               <div className="stack smallGap">
@@ -277,12 +283,27 @@ export function StudioSetup({
                 <Choice
                   name="绘图模型"
                   value={data.images[data.painter]}
-                  pick={(v) => set({ ...data, images: { ...data.images, [data.painter]: v } })}
+                  pick={(v) => {
+                    const imageFrames = { ...data.imageFrames }
+                    if (data.painter === 'gemini' && resolveFrame('gemini', v, savedFrame(data)).error)
+                      imageFrames.gemini = '2:3'
+                    set({ ...data, imageFrames, images: { ...data.images, [data.painter]: v } })
+                  }}
                   items={imageModels[data.painter].map((value) => ({ value, label: value }))}
                 />
                 {invalid && <p className="note">请先在「听书」里补全音色 ID。</p>}
               </div>
             )}
+            {!speak && (
+              <ImageFrame
+                key={data.painter}
+                config={data}
+                value={savedFrame(data)}
+                label="默认图片比例"
+                change={(v) => set({ ...data, imageFrames: { ...data.imageFrames, [data.painter]: v } })}
+              />
+            )}
+            {speak && frameError && <p className="note">请在「画封面」里检查图片比例。</p>}
             {speak && incomplete && <p className="note">请在「画封面」里补全接口地址和模型 ID。</p>}
             <p className="note">
               密钥按平台加密保存在本机，不随书架导出。保存不计费。
@@ -332,6 +353,7 @@ export function StudioEntry() {
   )
 }
 type CoverBook = Pick<Book, 'title' | 'id' | 'genre' | 'cover'>
+type RetryPicture = { retry: string; message: string }
 function crop(image: HTMLImageElement, offset: number, title: string) {
   const c = document.createElement('canvas')
   const w = (c.width = 630),
@@ -382,6 +404,30 @@ export function CoverEditor({
     [setup, settings] = useState(false)
   const [config, configure] = useState<StudioStatus>()
   const [expanded, expand] = useState(false)
+  const pendingPath = '/books/' + book.id + '/pending-image'
+  const [pending, retain] = useState<RetryPicture>()
+  const [discard, confirmDiscard] = useState(false)
+  useEffect(() => {
+    if (busy) return
+    const controller = new AbortController()
+    const { signal } = controller
+    void request<RetryPicture>(pendingPath, 'GET', undefined, signal)
+      .then((result) => {
+        if (!signal.aborted) retain(result.retry ? result : undefined)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [busy, expanded, pendingPath])
+  async function forget() {
+    if (!pending) return
+    try {
+      await del(pendingPath + '/' + pending.retry)
+      retain(undefined)
+      warn('')
+    } catch (e) {
+      warn(msg(e))
+    }
+  }
   const [unavailable, failed] = useState(false)
   useEffect(() => {
     if (setup || busy === '绘图') return
@@ -430,8 +476,12 @@ export function CoverEditor({
     return () => abort.abort()
   }, [album])
   const ready = config?.ready.includes(config.painter)
+  const [override, resize] = useState<{ revision: string; value: string }>()
+  const frame = config && (override?.revision === config.revision ? override.value : savedFrame(config))
+  const frameError =
+    config && frame !== undefined && resolveFrame(config.painter, config.images[config.painter], frame).error
   const [prompt, describe] = useState(
-    '竖版小说封面插画，' +
+    '小说封面插画，' +
       (book.genre || '文学') +
       '，主题为《' +
       book.title.slice(0, 90) +
@@ -535,7 +585,7 @@ export function CoverEditor({
     }
   }
   async function paint() {
-    if (!config?.ready.includes(config.painter)) {
+    if (!config || (!pending && !config.ready.includes(config.painter))) {
       settings(true)
       return
     }
@@ -543,12 +593,19 @@ export function CoverEditor({
     wait('绘图')
     warn('')
     try {
-      const { src, item, unsaved } = await post<{ src: string; item?: Original; unsaved?: boolean }>(
+      const result = await post<RetryPicture | { src: string; item?: Original; unsaved?: boolean }>(
         '/studio/illustrate',
-        { prompt, revision: config.revision, bookId: book.id },
+        {
+          ...(pending ? { retry: pending.retry } : { prompt, frame }),
+          revision: config.revision,
+          bookId: book.id,
+        },
         c.signal,
       )
       if (!c.signal.aborted) {
+        if ('retry' in result) return retain(result)
+        retain(undefined)
+        const { src, item, unsaved } = result
         if (item) list((prev) => [item, ...prev.filter((x) => x.id !== item.id)])
         await useImage(src, true, item, unsaved)
       }
@@ -684,7 +741,7 @@ export function CoverEditor({
           <summary>
             <WandSparkles size={20} />
             <strong className="painterInfo">
-              画封面
+              {pending ? '原图待下载' : '画封面'}
               <small aria-live="polite">
                 {config ? (
                   <>
@@ -699,34 +756,80 @@ export function CoverEditor({
               </small>
             </strong>
           </summary>
-          <div className="stack smallGap">
-            <Field label="画面描述">
-              <textarea rows={4} maxLength={1200} value={prompt} onChange={(e) => describe(e.target.value)} />
-            </Field>
-            <p className="note">{ready ? '仅发送画面描述，每次生成一张，可能计费。' : '配置密钥不计费。'}</p>
-            <div className="row wrapRow">
-              {ready && (
-                <Button disabled={!!busy} onClick={() => settings(true)}>
-                  <SlidersHorizontal />
-                  绘图设置
+          {pending ? (
+            <div className="stack smallGap">
+              <Notice text={pending.message} />
+              <p className="note">
+                服务已返回链接，可能已计费。本机暂存链接 30 分钟，退出服务后失效。重试只下载原图。
+              </p>
+              <div className="row wrapRow">
+                <Button className="primary" disabled={!!busy || !config} onClick={() => void paint()}>
+                  重试下载
                 </Button>
-              )}
-              {busy === '绘图' ? (
-                <Button onClick={() => ctrl.current?.abort()}>停止绘图</Button>
-              ) : (
-                <Button
-                  className="primary"
-                  disabled={!!busy || (!!ready && !prompt.trim())}
-                  onClick={() => void paint()}
-                >
-                  {ready ? <WandSparkles /> : <SlidersHorizontal />}
-                  {ready ? '生成一张' : '绘图设置'}
+                <Button disabled={!!busy} onClick={() => confirmDiscard(true)}>
+                  放弃链接
                 </Button>
-              )}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="stack smallGap">
+              {config && frame !== undefined && (
+                <ImageFrame
+                  key={config.revision}
+                  config={config}
+                  label="本次图片比例"
+                  disabled={!!busy}
+                  value={frame}
+                  change={(value) => resize({ revision: config.revision, value })}
+                />
+              )}
+              <Field label="画面描述">
+                <textarea
+                  rows={4}
+                  maxLength={1200}
+                  value={prompt}
+                  onChange={(e) => describe(e.target.value)}
+                />
+              </Field>
+              <p className="note">
+                {ready ? '仅发送画面描述，每次生成一张，可能计费。' : '配置密钥不计费。'}
+              </p>
+              <div className="row wrapRow">
+                {ready && (
+                  <Button disabled={!!busy} onClick={() => settings(true)}>
+                    <SlidersHorizontal />
+                    绘图设置
+                  </Button>
+                )}
+                {busy === '绘图' ? (
+                  <Button onClick={() => ctrl.current?.abort()}>停止绘图</Button>
+                ) : (
+                  <Button
+                    className="primary"
+                    disabled={!!busy || (!!ready && (!prompt.trim() || !!frameError))}
+                    onClick={() => void paint()}
+                  >
+                    {ready ? <WandSparkles /> : <SlidersHorizontal />}
+                    {ready ? '生成一张' : '绘图设置'}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
         </details>
       </div>
+      {discard && (
+        <Ask
+          title="放弃这张原图的链接？"
+          close={() => confirmDiscard(false)}
+          accept={() => {
+            confirmDiscard(false)
+            void forget()
+          }}
+        >
+          放弃后无法在本机重试下载。重新生成可能再次计费。
+        </Ask>
+      )}
       {view && (
         <CoverPreview
           title={book.title}

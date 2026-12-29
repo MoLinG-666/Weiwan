@@ -97,7 +97,7 @@ try {
     return r.data
   }
   const books = await api('/books')
-  assert.equal((await api('/health')).version, '1.10.0')
+  assert.equal((await api('/health')).version, '1.10.1')
   await page.getByRole('heading', { name: '我的书架' }).waitFor()
   for (const file of [
     'radio.webp',
@@ -265,7 +265,7 @@ try {
   } finally {
     await api(copyPath, 'DELETE', {})
   }
-  console.log('PASS 1.10.0 sample assets, bookshelf, passage search, pagination and derived snapshot index')
+  console.log('PASS 1.10.1 sample assets, bookshelf, passage search, pagination and derived snapshot index')
   await checkProfile(api)
   assert.deepEqual(errors, [])
 } finally {

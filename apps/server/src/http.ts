@@ -34,7 +34,7 @@ export function createApp(web: string | RequestHandler, protect?: RequestHandler
   })
   app.use(express.json({ limit: '128mb' }))
   app.get('/api/health', (_, res) => {
-    res.json({ ok: true, name: '未完书局', version: '1.10.0' })
+    res.json({ ok: true, name: '未完书局', version: '1.10.1' })
   })
   app.use('/api', settingsRouter, library, jobs, branches, governance, transfer, prefetch, studio)
   app.use('/api', (_, res) => {

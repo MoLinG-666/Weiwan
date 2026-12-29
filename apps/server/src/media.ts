@@ -1,7 +1,15 @@
 import { realtime } from './realtime.js'
 import { lookup } from 'node:dns/promises'
 import { BlockList } from 'node:net'
-import { imageEndpoint, studioHosts, studioNames, type StudioStatus, type Studio } from '@weiwan/shared'
+import {
+  imageEndpoint,
+  studioHosts,
+  studioNames,
+  resolveFrame,
+  savedFrame,
+  type StudioStatus,
+  type Studio,
+} from '@weiwan/shared'
 import { check, HttpError } from './config.js'
 import { modelFetch, requestOnce } from './model-fetch.js'
 
@@ -61,25 +69,41 @@ function speech(s: StudioStatus, text: string): Call {
 function image(s: StudioStatus, prompt: string): Call {
   const p = s.painter
   const model = s.images[p]
+  const frame = resolveFrame(p, model, savedFrame(s))
+  if (frame.error !== undefined) throw new HttpError(400, frame.error)
   switch (p) {
     case 'compatible':
       return {
         path: '',
         format: 'base64',
-        body: { model, prompt, n: 1, ...(s.imageSize !== 'default' && { size: s.imageSize }) },
+        body: {
+          model,
+          prompt,
+          n: 1,
+          size: frame.size,
+          response_format: s.imageBase64 ? 'b64_json' : undefined,
+        },
       }
     case 'minimax':
     case 'international':
       return {
         path: '/v1/image_generation',
         format: 'miniImage',
-        body: { model, prompt, aspect_ratio: '2:3', response_format: 'base64', n: 1 },
+        body: {
+          model,
+          prompt,
+          aspect_ratio: frame.ratio,
+          width: frame.width,
+          height: frame.height,
+          response_format: 'base64',
+          n: 1,
+        },
       }
     case 'openai':
       return {
         path: '/v1/images/generations',
         format: 'base64',
-        body: { model, prompt, n: 1, size: '1024x1536', quality: 'medium', output_format: 'jpeg' },
+        body: { model, prompt, n: 1, size: frame.size, quality: 'medium', output_format: 'jpeg' },
       }
     case 'ark':
       return {
@@ -88,7 +112,7 @@ function image(s: StudioStatus, prompt: string): Call {
         body: {
           model,
           prompt,
-          size: '1664x2496',
+          size: frame.size,
           response_format: 'b64_json',
         },
       }
@@ -98,7 +122,7 @@ function image(s: StudioStatus, prompt: string): Call {
         format: 'inline',
         body: {
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '2:3' } },
+          generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: frame.ratio } },
         },
       }
   }
@@ -147,6 +171,13 @@ const globalV6 = new BlockList()
 globalV6.addSubnet('2000::', 3, 'ipv6')
 restricted.addSubnet('2002::', 16, 'ipv6')
 restricted.addSubnet('2001::', 32, 'ipv6')
+export function publicImageAddress(addresses: { address: string; family: number }[]) {
+  return addresses.find(
+    (ip) =>
+      (ip.family === 4 || globalV6.check(ip.address, 'ipv6')) &&
+      !restricted.check(ip.address, ip.family === 4 ? 'ipv4' : 'ipv6'),
+  )
+}
 async function downloadImage(link: string, endpoint: URL, signal: AbortSignal) {
   const url = new URL(link, endpoint)
   const same = url.origin === endpoint.origin
@@ -160,13 +191,8 @@ async function downloadImage(link: string, endpoint: URL, signal: AbortSignal) {
   if (same) response = await modelFetch(url, init)
   else {
     // Connect to the exact public address checked here, even if the DNS answer changes.
-    const ip = await lookup(url.hostname.replace(/^\[|\]$/g, ''))
-    check(
-      (ip.family === 4 || globalV6.check(ip.address, 'ipv6')) &&
-        !restricted.check(ip.address, ip.family === 4 ? 'ipv4' : 'ipv6'),
-      '图片地址必须指向公网',
-      502,
-    )
+    const ip = publicImageAddress(await lookup(url.hostname.replace(/^\[|\]$/g, ''), { all: true }))
+    check(ip, '图片域名未解析到公网地址。请检查代理的虚拟 IP 模式或联系绘图服务商。', 502)
     response = await requestOnce(url, init, ip)
   }
   if (!response.ok) {
@@ -174,6 +200,22 @@ async function downloadImage(link: string, endpoint: URL, signal: AbortSignal) {
     throw new HttpError(502, '原图下载失败，请核对绘图服务的图片链接')
   }
   return (await read(response, 18_000_000)).toString('base64')
+}
+export class ImageDownloadError extends HttpError {
+  constructor(
+    readonly link: string,
+    readonly endpoint: URL,
+    cause: unknown,
+  ) {
+    super(502, cause instanceof HttpError ? cause.message : '原图下载失败，请检查网络或链接有效期。')
+  }
+}
+export async function fetchOriginal(link: string, endpoint: URL, signal: AbortSignal) {
+  try {
+    return imageData(await downloadImage(link, endpoint, signal), '绘图服务')
+  } catch (e) {
+    throw new ImageDownloadError(link, endpoint, e)
+  }
 }
 type InlinePart = { inlineData?: { data?: string }; thought?: boolean }
 async function decode(
@@ -233,9 +275,12 @@ async function decode(
     if (link.startsWith('data:image/')) src = link
     else {
       check(link.length <= 16384, '图片地址过长', 502)
-      src = await downloadImage(link, endpoint, signal)
+      return fetchOriginal(link, endpoint, signal)
     }
   }
+  return imageData(src, name)
+}
+function imageData(src: unknown, name: string) {
   if (typeof src === 'string') src = src.replace(/^data:image\/(?:png|jpeg|webp);base64,/i, '')
   check(
     typeof src === 'string' && src.length <= 24_000_000 && /^[A-Za-z0-9+/]+={0,2}$/.test(src),
@@ -292,7 +337,7 @@ export async function generateMedia(
           ' 返回 ' +
           status +
           '，请核对' +
-          (kind === 'speaker' ? '音色 ID 和语音模型' : '画面描述和绘图模型') +
+          (kind === 'speaker' ? '音色 ID 和语音模型' : '画幅、画面描述和绘图模型') +
           '及账户权限',
       )
     }
