@@ -1,0 +1,27 @@
+name: Import Weiwan 1.9.1
+on:
+  push:
+    paths: ['.github/workflows/import.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          asset=$(gh api repos/MoLinG-666/Weiwan/releases --jq '.[] | select(.tag_name=="v1.9.1") | .assets[] | select(.name=="Weiwan-Source.zip") | .id' | head -1)
+          gh api -H 'Accept: application/octet-stream' "repos/MoLinG-666/Weiwan/releases/assets/$asset" > /tmp/source.zip
+          echo '66b31cd935ee4a6addde959c01d6e5d1a3b0d47863d915ac929d6dcd20023cf6  /tmp/source.zip' | sha256sum -c -
+          unzip -q /tmp/source.zip -d /tmp/import
+          cp README.md /tmp/intro
+          cp -a /tmp/import/ai-novel-reader/. .
+          head -2 /tmp/intro > README.md
+          cat /tmp/import/ai-novel-reader/README.md >> README.md
+          git add -- . ':!.github/workflows'
+          test "$(git ls-files -- . ':!.github/workflows' ':!SHA256SUMS.txt' | wc -l)" = 214
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import 未完书局 v1.9.1 sources'
+          git push origin HEAD:main
